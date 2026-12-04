@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 /** Turn on once the Google provider is configured in Supabase. */
-const GOOGLE_SIGN_IN = false;
+const GOOGLE_SIGN_IN = true;
 
 type Mode = "login" | "signup";
 type Audience = "expert" | "institution";
