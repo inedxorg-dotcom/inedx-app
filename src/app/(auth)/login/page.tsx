@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { getSession, homePathFor } from "@/lib/auth";
@@ -23,6 +24,12 @@ export default async function LoginPage({
         </div>
       )}
       <AuthForm mode="login" />
+      <p className="mt-6 text-center text-sm text-muted">
+        Have a password from the InEdX team?{" "}
+        <Link href="/login/password" className="font-semibold text-brand hover:underline">
+          Sign in with password
+        </Link>
+      </p>
     </>
   );
 }
