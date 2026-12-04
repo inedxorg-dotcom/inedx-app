@@ -7,6 +7,19 @@ import { DELIVERY_MODES, ENGAGEMENT_TYPES, HIGHLIGHT_KINDS, formatMonth, labelFo
 import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
+import { HeroCover } from "@/components/expert/profile-hero";
+import { MapPinIcon } from "@/components/app/icons";
+import { displayName, firstName } from "@/lib/names";
+
+/** "Jan 2020 – Present", "Jan 2020 – Mar 2023", "Current role" … never a dangling dash. */
+function dateRange(start: string | null, end: string | null, current: boolean) {
+  const from = formatMonth(start);
+  const to = current ? "Present" : formatMonth(end);
+  if (from && to) return `${from} – ${to}`;
+  if (from) return from;
+  if (to) return current ? "Current role" : to;
+  return null;
+}
 
 type PublicExpert = {
   slug: string;
@@ -47,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const e = await load(slug);
   if (!e) return { title: "Profile not found" };
-  const name = e.full_name ?? "InEdX expert";
+  const name = displayName(e.full_name) ?? "InEdX expert";
   const description =
     e.headline || [e.current_title, e.current_company].filter(Boolean).join(" at ") || "Industry expert on InEdX";
   return {
@@ -69,10 +82,11 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
   if (!e) notFound();
 
   const place = [e.city, e.state].filter(Boolean).join(", ");
+  const name = displayName(e.full_name) ?? "InEdX expert";
   const current = [e.current_title, e.current_company].filter(Boolean).join(" at ");
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-white">
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" aria-label="InEdX">
@@ -84,33 +98,40 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <main className="mx-auto grid max-w-5xl gap-5 px-4 pt-5 pb-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6 lg:pb-12">
         <div className="flex min-w-0 flex-col gap-5">
-          <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
-            <div className="h-24 bg-navy" />
-            <div className="-mt-12 flex flex-col gap-3 px-6 pb-6">
-              <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={104} className="ring-4 ring-white" />
+          <section className="overflow-hidden rounded-2xl border border-line bg-white">
+            <HeroCover className="h-24 sm:h-32" />
+            <div className="flex flex-col gap-3 px-5 pb-6 sm:px-6">
+              <div className="relative z-10 -mt-12 w-fit rounded-full sm:-mt-14">
+                <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={104} className="ring-4 ring-white" />
+              </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-ink">{e.full_name}</h1>
+                  <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{name}</h1>
                   {e.is_verified && <VerifiedTick size={22} />}
                 </div>
-                {e.headline && <p className="mt-0.5 text-base text-ink-2">{e.headline}</p>}
-                <p className="mt-1.5 text-sm text-muted">
-                  {[current, place, e.years_experience ? `${e.years_experience}+ years experience` : null]
-                    .filter(Boolean)
-                    .join(" · ")}
+                {e.headline && <p className="mt-1 text-base leading-snug text-ink-2">{e.headline}</p>}
+                {current && current !== e.headline && <p className="mt-1.5 text-sm text-ink-2">{current}</p>}
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                  {place && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPinIcon className="size-4" />
+                      {place}
+                    </span>
+                  )}
+                  {e.years_experience ? <span>{e.years_experience}+ years experience</span> : null}
                 </p>
               </div>
               {(e.linkedin_url || e.website_url) && (
-                <div className="flex gap-4 text-sm font-semibold">
+                <div className="flex flex-wrap gap-2">
                   {e.linkedin_url && (
-                    <a href={e.linkedin_url} target="_blank" rel="noopener noreferrer nofollow" className="text-brand hover:underline">
+                    <a href={e.linkedin_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-9 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas">
                       LinkedIn ↗
                     </a>
                   )}
                   {e.website_url && (
-                    <a href={e.website_url} target="_blank" rel="noopener noreferrer nofollow" className="text-brand hover:underline">
+                    <a href={e.website_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-9 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas">
                       Website ↗
                     </a>
                   )}
@@ -140,9 +161,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
                     <p className="text-[15px] text-ink-2">{[x.company, x.employment_type].filter(Boolean).join(" · ")}</p>
                     <p className="text-sm text-muted">
                       {[
-                        x.start_date || x.end_date || x.is_current
-                          ? `${formatMonth(x.start_date) ?? ""} – ${x.is_current ? "Present" : (formatMonth(x.end_date) ?? "")}`
-                          : null,
+                        dateRange(x.start_date, x.end_date, x.is_current),
                         x.location,
                       ]
                         .filter(Boolean)
@@ -224,8 +243,8 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
         </div>
 
         <aside className="flex flex-col gap-5">
-          <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 shadow-card lg:sticky lg:top-6">
-            <h2 className="text-base font-semibold">Work with {e.full_name?.split(" ")[0] ?? "this expert"}</h2>
+          <section id="work-with" className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-6">
+            <h2 className="text-base font-semibold">Work with {firstName(e.full_name) ?? "this expert"}</h2>
             {e.engagement_types.length > 0 && (
               <Detail label="Available for">
                 <ul className="flex flex-col gap-1">
@@ -238,13 +257,13 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
             {e.delivery_modes.length > 0 && (
               <Detail label="Format">{e.delivery_modes.map((m) => labelFor(DELIVERY_MODES, m)).join(" and ")}</Detail>
             )}
-            {e.travel_cities.length > 0 && <Detail label="Can travel to">{e.travel_cities.join(", ")}</Detail>}
-            {e.languages.length > 0 && <Detail label="Languages">{e.languages.join(", ")}</Detail>}
+            {e.travel_cities.length > 0 && <Detail label="Can travel to">{e.travel_cities.map((c) => displayName(c)).join(", ")}</Detail>}
+            {e.languages.length > 0 && <Detail label="Languages">{e.languages.map((l) => displayName(l)).join(", ")}</Detail>}
             {e.availability && <Detail label="Availability">{e.availability}</Detail>}
             {e.industry && <Detail label="Industry">{e.industry}</Detail>}
             <Link
               href="/signup?as=institution"
-              className="flex h-11 items-center justify-center rounded-lg bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover"
+              className="flex h-11 items-center justify-center rounded-full bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover"
             >
               Invite to your institution
             </Link>
@@ -256,7 +275,17 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
         </aside>
       </main>
 
-      <footer className="py-8 text-center text-sm text-muted">
+      {/* phone: invite button always in reach */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+        <Link
+          href="/signup?as=institution"
+          className="flex h-12 items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white"
+        >
+          Invite {firstName(e.full_name) ?? "this expert"} to your institution
+        </Link>
+      </div>
+
+      <footer className="pt-4 pb-28 text-center text-sm text-muted lg:py-8">
         <Link href="/" className="hover:text-ink">
           InEdX
         </Link>{" "}
@@ -268,7 +297,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-card border border-line bg-white p-6 shadow-card">
+    <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
       <h2 className="mb-4 text-lg font-semibold text-ink">{title}</h2>
       {children}
     </section>

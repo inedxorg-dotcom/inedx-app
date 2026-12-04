@@ -68,7 +68,7 @@ export default async function ExpertHome() {
         {/* status tiles */}
         <div className="grid grid-cols-3 gap-2.5">
           <Tile label="Strength" value={`${strength.score}%`} sub={level} tone={strength.score >= 70 ? "teal" : "brand"} />
-          <Tile label="Visibility" value={expert.is_public ? "Public" : "Hidden"} sub={expert.is_public ? "Colleges can see you" : "Only you"} tone={expert.is_public ? "teal" : "warn"} />
+          <Tile label="Visibility" value={expert.is_public ? "Public" : "Hidden"} sub={expert.is_public ? "To colleges" : "Only you"} tone={expert.is_public ? "teal" : "warn"} />
           <Tile label="Blue tick" value={profile.is_verified ? "Verified" : "Pending"} sub={profile.is_verified ? "By InEdX" : "Under review"} tone={profile.is_verified ? "brand" : "muted"} />
         </div>
       </aside>

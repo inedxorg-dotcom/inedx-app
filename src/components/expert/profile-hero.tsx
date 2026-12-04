@@ -31,20 +31,9 @@ export function ProfileHero({
   const photo = <Avatar name={name} email={email} src={avatarUrl} size={88} className="ring-4 ring-white" />;
   return (
     <section className={cn("overflow-hidden rounded-2xl border border-line bg-white", className)}>
-      <div className="relative h-24 overflow-hidden bg-navy sm:h-28">
-        <div className="absolute inset-0 bg-[radial-gradient(120%_140%_at_100%_0%,#203fbe_0%,transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(70%_120%_at_0%_100%,rgba(19,163,138,0.45)_0%,transparent_60%)]" />
-        <svg className="absolute inset-0 h-full w-full opacity-[0.12]" aria-hidden="true">
-          <defs>
-            <pattern id="hero-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1.2" fill="white" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#hero-dots)" />
-        </svg>
-      </div>
+      <HeroCover className="h-24 sm:h-28" />
       <div className="px-5 pb-5 sm:px-6">
-        <div className="-mt-11 mb-3">{photoHref ? <Link href={photoHref} aria-label="Change photo">{photo}</Link> : photo}</div>
+        <div className="relative z-10 -mt-11 mb-3 w-fit rounded-full">{photoHref ? <Link href={photoHref} aria-label="Change photo">{photo}</Link> : photo}</div>
         <div className="flex items-center gap-1.5">
           <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{name}</h1>
           {verified && <VerifiedTick size={20} />}
@@ -59,5 +48,23 @@ export function ProfileHero({
         {children && <div className="mt-4">{children}</div>}
       </div>
     </section>
+  );
+}
+
+/** Navy cover band with brand glow and a subtle dot pattern. */
+export function HeroCover({ className }: { className?: string }) {
+  return (
+    <div className={cn("relative overflow-hidden bg-navy", className)}>
+      <div className="absolute inset-0 bg-[radial-gradient(120%_140%_at_100%_0%,#203fbe_0%,transparent_55%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(70%_120%_at_0%_100%,rgba(19,163,138,0.45)_0%,transparent_60%)]" />
+      <svg className="absolute inset-0 h-full w-full opacity-[0.12]" aria-hidden="true">
+        <defs>
+          <pattern id="hero-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.2" fill="white" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hero-dots)" />
+      </svg>
+    </div>
   );
 }
