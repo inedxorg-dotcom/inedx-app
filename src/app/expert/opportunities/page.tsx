@@ -6,9 +6,9 @@ import { BriefcaseIcon } from "@/components/app/icons";
 export const metadata: Metadata = { title: "Opportunities" };
 
 const STEPS = [
-  ["A college finds you", "Verified colleges search experts by topic, industry, city and how you like to engage."],
-  ["You get an invitation", "You see the request here, with the topic, date, format and the college's details, plus an email."],
-  ["You decide", "Accept or decline. Your phone and email are shared with the college only when you accept."],
+  ["An institution finds you", "Verified institutions search experts by topic, industry, city and how you like to engage."],
+  ["You get an invitation", "You see the request here, with the topic, date, format and the institution's details, plus an email."],
+  ["You decide", "Accept or decline. Your phone and email are shared with the institution only when you accept."],
 ];
 
 export default async function OpportunitiesPage() {
@@ -17,7 +17,7 @@ export default async function OpportunitiesPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">Opportunities</h1>
-        <p className="mt-1 text-[15px] text-muted">Invitations from colleges for lectures, workshops, FDPs and mentoring.</p>
+        <p className="mt-1 text-[15px] text-muted">Invitations from institutions for lectures, workshops, FDPs and mentoring.</p>
       </div>
 
       <section className="flex flex-col items-center rounded-2xl border border-line bg-white px-6 py-10 text-center">
@@ -26,7 +26,7 @@ export default async function OpportunitiesPage() {
         </span>
         <h2 className="mt-4 text-lg font-semibold text-ink">No invitations yet</h2>
         <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
-          We&apos;re onboarding verified colleges now. A complete, public profile with clear teaching topics gets invited
+          We&apos;re onboarding verified institutions now. A complete, public profile with clear teaching topics gets invited
           first.
         </p>
         <div className="mt-5 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">

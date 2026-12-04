@@ -38,7 +38,7 @@ export function ProfileHero({
           <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{name}</h1>
           {verified && <VerifiedTick size={20} />}
         </div>
-        <p className="mt-1 text-[15px] leading-snug text-ink-2">{headline || "Add a headline so colleges know what you do"}</p>
+        <p className="mt-1 text-[15px] leading-snug text-ink-2">{headline || "Add a headline so institutions know what you do"}</p>
         {(city || industry) && (
           <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
             <MapPinIcon className="size-4 shrink-0" />

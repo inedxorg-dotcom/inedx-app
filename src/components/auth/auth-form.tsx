@@ -178,8 +178,8 @@ export function AuthForm({ mode, audience }: { mode: Mode; audience?: Audience }
           {mode === "login"
             ? "Welcome back. Choose how you'd like to sign in."
             : isInstitution
-              ? "Free for colleges and universities. Use your official institution email."
-              : "Share your industry experience with colleges and universities."}
+              ? "Free for educational institutions. Use your official institution email."
+              : "Share your industry experience with educational institutions."}
         </p>
       </div>
 
@@ -215,7 +215,7 @@ export function AuthForm({ mode, audience }: { mode: Mode; audience?: Audience }
           label={isInstitution ? "Official email" : "Email"}
           type="email"
           autoComplete="email"
-          placeholder={isInstitution ? "name@yourcollege.edu.in" : "you@example.com"}
+          placeholder={isInstitution ? "name@yourinstitution.edu.in" : "you@example.com"}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={error}

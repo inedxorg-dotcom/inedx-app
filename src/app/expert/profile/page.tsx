@@ -80,7 +80,7 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
                     target="_blank"
                     className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong px-5 text-[15px] font-semibold text-ink hover:bg-canvas"
                   >
-                    View as college
+                    View as institution
                   </Link>
                 </>
               )}
@@ -115,7 +115,7 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
         {filled && (
           <div role="status" className="rounded-2xl border border-teal/30 bg-teal-soft px-5 py-4 text-[15px] text-teal-text">
             <span className="font-semibold">Your resume has been added.</span> Look through each section, add a photo,
-            and choose how you&apos;d like to work with colleges.
+            and choose how you&apos;d like to work with institutions.
           </div>
         )}
 
@@ -125,7 +125,7 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
         <Card id="basics" title="Basics">
           <BasicsForm fullName={b.profile.full_name} expert={b.expert} />
         </Card>
-        <Card id="teaching" title="Teaching and availability" description="This is what colleges search for.">
+        <Card id="teaching" title="Teaching and availability" description="This is what institutions search for.">
           <TeachingForm expert={b.expert} />
         </Card>
         <Card id="skills" title="Skills">
@@ -143,7 +143,7 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
         <Card
           id="highlights"
           title="Highlights"
-          description="Past college sessions, talks, publications, awards and patents. Colleges value proof of teaching."
+          description="Past sessions at educational institutions, talks, publications, awards and patents. Institutions value proof of teaching."
         >
           <ItemSection section="highlight" items={b.highlights} addLabel="Add highlight" />
         </Card>

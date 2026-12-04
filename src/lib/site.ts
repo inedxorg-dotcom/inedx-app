@@ -6,7 +6,7 @@ export const SITE = {
   name: "InEdX",
   tagline: "Where industry leaders shape tomorrow's workforce.",
   description:
-    "InEdX connects colleges and universities with verified industry experts for guest lectures, workshops, faculty development programmes, curriculum reviews and mentoring.",
+    "InEdX connects universities, colleges and educational institutions with verified industry experts for guest lectures, workshops, faculty development programmes, curriculum reviews and mentoring.",
 
   /** The person or company that runs InEdX, as on your PAN / bank account. */
   operator: "Syed Luqmaan",

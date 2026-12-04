@@ -22,7 +22,7 @@ export const DELIVERY_MODES = [
 ] as const;
 
 export const HIGHLIGHT_KINDS = [
-  { key: "college_session", label: "College session" },
+  { key: "college_session", label: "Session at an institution" },
   { key: "talk", label: "Talk or keynote" },
   { key: "publication", label: "Publication" },
   { key: "award", label: "Award" },

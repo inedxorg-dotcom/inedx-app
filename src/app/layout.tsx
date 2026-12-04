@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "InEdX", template: "%s · InEdX" },
   description:
-    "InEdX connects colleges and universities with verified industry experts for guest lectures, workshops, faculty development and mentoring.",
+    "InEdX connects universities, colleges and educational institutions with verified industry experts for guest lectures, workshops, faculty development and mentoring.",
   applicationName: "InEdX",
   openGraph: { siteName: "InEdX", type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },

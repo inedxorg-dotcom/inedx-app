@@ -28,7 +28,7 @@ export function InstitutionForm({ defaultName }: { defaultName?: string }) {
         <Input label="City" name="city" required placeholder="Bengaluru" />
         <Input label="Your designation" name="designation" required placeholder="Dean, Industry Relations" />
       </div>
-      <Input label="Official website" name="website" placeholder="www.yourcollege.edu.in" hint="Optional, but it speeds up verification." />
+      <Input label="Official website" name="website" placeholder="www.yourinstitution.edu.in" hint="Optional, but it speeds up verification." />
       {state.error && (
         <p role="alert" className="rounded-lg bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {state.error}

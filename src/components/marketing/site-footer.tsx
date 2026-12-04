@@ -71,7 +71,7 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {SITE.name}. All rights reserved.
           </p>
-          <p>Made in India for India&apos;s colleges and universities.</p>
+          <p>Made in India for India&apos;s educational institutions.</p>
         </div>
       </div>
     </footer>

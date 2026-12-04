@@ -61,7 +61,7 @@ const DraftSchema = z.object({
   ),
 });
 
-const SYSTEM = `You read resumes (including LinkedIn "Save to PDF" exports) for InEdX, a platform where colleges in India invite industry experts for guest lectures, workshops, faculty development programmes and mentoring.
+const SYSTEM = `You read resumes (including LinkedIn "Save to PDF" exports) for InEdX, a platform where universities, colleges and educational institutions in India invite industry experts for guest lectures, workshops, faculty development programmes and mentoring.
 
 Extract the person's professional profile exactly as the resume states it. Rules:
 - Never invent facts. If something is not in the resume, use null or an empty list.

@@ -110,7 +110,7 @@ export function BasicsForm({ fullName, expert }: { fullName: string | null; expe
         defaultValue={v(expert.headline)}
         maxLength={160}
         placeholder="e.g. Cloud Architect at Infosys · 15 years in enterprise IT"
-        hint="The one line colleges see first."
+        hint="The one line institutions see first."
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="Current job title" name="current_title" defaultValue={v(expert.current_title)} maxLength={120} />
@@ -159,7 +159,7 @@ export function TeachingForm({ expert }: { expert: ExpertProfile }) {
         defaultValue={expert.teaching_topics}
         max={30}
         placeholder="e.g. Cloud security fundamentals"
-        hint="Specific topics colleges can book you for. Press Enter after each."
+        hint="Specific topics institutions can book you for. Press Enter after each."
       />
 
       <fieldset className="flex flex-col gap-2">
@@ -280,7 +280,7 @@ const SECTION_FIELDS: Record<SectionKey, Field[]> = {
     { name: "description", label: "What you did", kind: "textarea", max: 2000 },
   ],
   education: [
-    { name: "institution", label: "College or university", kind: "text", required: true, max: 160 },
+    { name: "institution", label: "University / institution", kind: "text", required: true, max: 160 },
     { name: "degree", label: "Degree", kind: "text", max: 120, placeholder: "B.Tech", half: true },
     { name: "field", label: "Field of study", kind: "text", max: 120, placeholder: "Computer Science", half: true },
     { name: "start_year", label: "Start year", kind: "year", half: true },

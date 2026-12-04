@@ -99,7 +99,7 @@ export default async function ExpertHome() {
             </span>
             <div className="min-w-0">
               <h2 className="text-[15px] font-semibold text-ink">All-star profile</h2>
-              <p className="text-sm text-muted">Complete and ready for colleges.</p>
+              <p className="text-sm text-muted">Complete and ready for institutions.</p>
             </div>
             <CheckCircle className="ml-auto size-6 shrink-0 text-teal" />
           </Card>
@@ -115,7 +115,7 @@ export default async function ExpertHome() {
               <BriefcaseIcon className="size-5" />
             </span>
             <p className="text-sm leading-relaxed text-ink-2">
-              No invitations yet. We&apos;re onboarding verified colleges. You&apos;ll be notified here and by email.
+              No invitations yet. We&apos;re onboarding verified institutions. You&apos;ll be notified here and by email.
             </p>
           </div>
         </Card>
@@ -147,7 +147,7 @@ export default async function ExpertHome() {
           <Link href="/expert/profile#link" className="flex items-center gap-3.5 rounded-2xl border border-warn/30 bg-warn-soft p-4">
             <EyeIcon className="size-6 shrink-0 text-warn" />
             <span className="min-w-0 flex-1 text-[15px] text-ink">
-              <span className="font-semibold">Your profile is hidden.</span> Make it public so colleges can find you.
+              <span className="font-semibold">Your profile is hidden.</span> Make it public so institutions can find you.
             </span>
             <ChevronRight className="size-5 shrink-0 text-warn" />
           </Link>

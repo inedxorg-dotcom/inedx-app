@@ -45,7 +45,7 @@ export default async function OnboardingPage({
             href="/onboarding?as=expert"
             active={audience === "expert"}
             title="I'm an industry expert"
-            body="Take guest lectures, workshops, FDPs and advisory work with colleges."
+            body="Take guest lectures, workshops, FDPs and advisory work with institutions."
           />
           <Choice
             href="/onboarding?as=institution"
@@ -76,7 +76,7 @@ export default async function OnboardingPage({
               <p className="text-[15px] leading-relaxed text-ink-2">
                 You&apos;re signed in with <span className="font-semibold">{profile.email}</span>, a personal
                 address. Institutions must register with their official email (for example
-                name@yourcollege.edu.in) so we can verify them.
+                name@yourinstitution.edu.in) so we can verify them.
               </p>
               <form action="/auth/signout" method="post">
                 <button className="h-11 rounded-lg bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover">

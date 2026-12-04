@@ -6,7 +6,7 @@ import { PayButton } from "@/components/expert/pay-button";
 export const metadata: Metadata = { title: "Activate your membership" };
 
 const BENEFITS = [
-  "A professional profile colleges can discover",
+  "A professional profile institutions can discover",
   "AI fills your profile from your resume in seconds",
   "Your own shareable profile link for LinkedIn",
   "Eligible for the InEdX verified blue tick",

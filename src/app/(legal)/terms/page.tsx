@@ -17,7 +17,7 @@ export default function TermsPage() {
 
       <h2>1. What InEdX does</h2>
       <p>
-        InEdX is an online platform that helps colleges, universities and other educational institutions
+        InEdX is an online platform that helps universities, colleges and other educational institutions
         (&quot;Institutions&quot;) discover and connect with industry professionals (&quot;Experts&quot;) for guest
         lectures, workshops, faculty development programmes, curriculum reviews, mentoring and similar academic
         engagements (&quot;Engagements&quot;).

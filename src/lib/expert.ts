@@ -183,7 +183,7 @@ export function profileStrength(b: Pick<ExpertBundle, "profile" | "expert" | "ex
     { label: "Add your education", done: b.education.length > 0, weight: 5, href: "/expert/profile#education" },
     { label: "Add at least 5 skills", done: e.skills.length >= 5, weight: 10, href: "/expert/profile#skills" },
     { label: "List topics you can teach", done: e.teaching_topics.length >= 2, weight: 15, href: "/expert/profile#teaching" },
-    { label: "Choose how you engage with colleges", done: e.engagement_types.length > 0 && e.delivery_modes.length > 0, weight: 10, href: "/expert/profile#teaching" },
+    { label: "Choose how you engage with institutions", done: e.engagement_types.length > 0 && e.delivery_modes.length > 0, weight: 10, href: "/expert/profile#teaching" },
     { label: "Add your city", done: !!e.city, weight: 5, href: "/expert/profile#basics" },
   ];
   const score = items.reduce((s, i) => s + (i.done ? i.weight : 0), 0);

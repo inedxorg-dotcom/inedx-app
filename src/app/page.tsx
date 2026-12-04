@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/marketing/site-footer";
 import { CookieNotice } from "@/components/marketing/cookie-notice";
 
 export const metadata: Metadata = {
-  title: { absolute: "InEdX · Verified industry experts for colleges and universities" },
+  title: { absolute: "InEdX · Verified industry experts for universities, colleges and educational institutions" },
   description: SITE.description,
   alternates: { canonical: "/" },
 };
@@ -31,8 +31,8 @@ const FAQ = [
     a: "A lifetime expert membership: your professional profile, AI-assisted setup from your resume, a shareable public profile link, and invitations from verified institutions. There are no renewals and no commission on your fees.",
   },
   {
-    q: "Is it free for colleges?",
-    a: "Yes. Colleges and universities register free with their official email address. Our team verifies every institution before it can contact experts.",
+    q: "Is it free for institutions?",
+    a: "Yes. Universities, colleges and educational institutions register free with their official email address. Our team verifies every institution before it can contact experts.",
   },
   {
     q: "Who sets the fee for a session?",
@@ -69,7 +69,7 @@ export default async function Landing() {
                 Industry experts, <span className="text-brand">in every classroom.</span>
               </h1>
               <p className="max-w-xl text-lg leading-relaxed text-muted">
-                InEdX connects colleges and universities with verified professionals for guest lectures, workshops,
+                InEdX connects universities, colleges and educational institutions with verified professionals for guest lectures, workshops,
                 faculty development and mentoring.
               </p>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
@@ -84,12 +84,12 @@ export default async function Landing() {
                     href="/signup?as=institution"
                     className="h-12 rounded-lg border border-line-strong bg-white px-6 text-center text-base font-semibold leading-[46px] text-ink hover:bg-canvas"
                   >
-                    I represent a college
+                    I represent an institution
                   </Link>
                 )}
               </div>
               <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2">
-                {["Verified experts and colleges", "Contact details stay private", "No commission on fees"].map((t) => (
+                {["Verified experts and institutions", "Contact details stay private", "No commission on fees"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <Check /> {t}
                   </li>
@@ -132,8 +132,8 @@ export default async function Landing() {
               <SectionHead
                 align="left"
                 eyebrow="For industry experts"
-                title="Share what you know. Get invited by colleges."
-                body="Build a profile that shows what you can teach, not just where you've worked. Colleges find you by topic, city and format."
+                title="Share what you know. Get invited by institutions."
+                body="Build a profile that shows what you can teach, not just where you've worked. Institutions find you by topic, city and format."
               />
               <ul className="flex flex-col gap-4">
                 {[
@@ -171,7 +171,7 @@ export default async function Landing() {
             </svg>
             <div className="relative grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
               <div className="flex flex-col gap-5">
-                <p className="text-sm font-semibold tracking-wide text-teal uppercase">For colleges and universities</p>
+                <p className="text-sm font-semibold tracking-wide text-teal uppercase">For educational institutions</p>
                 <h2 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
                   Bring industry into your campus, without the cold calls.
                 </h2>
@@ -249,7 +249,7 @@ export default async function Landing() {
               <PriceCard
                 label="Institutions"
                 price="Free"
-                note="for verified colleges and universities"
+                note="for verified educational institutions"
                 features={[
                   "Institution account and verification",
                   "Search and discover experts",
@@ -431,7 +431,7 @@ function HeroVisual() {
         <div className="ml-6 rounded-2xl border border-line bg-white p-5 shadow-[0_12px_40px_rgb(16_24_40/0.10)] sm:ml-12">
           <p className="text-xs font-semibold tracking-wide text-muted uppercase">New request</p>
           <p className="mt-1.5 font-semibold text-ink">Guest lecture: Cloud careers for final-year B.Tech</p>
-          <p className="mt-1 text-sm text-muted">Verified engineering college · Mysuru · In person</p>
+          <p className="mt-1 text-sm text-muted">Verified engineering institution · Mysuru · In person</p>
           <div className="mt-4 flex gap-2">
             <span className="h-9 flex-1 rounded-lg bg-brand text-center text-sm leading-9 font-semibold text-white">Accept</span>
             <span className="h-9 flex-1 rounded-lg border border-line-strong text-center text-sm leading-9 font-semibold text-ink-2">Decline</span>
