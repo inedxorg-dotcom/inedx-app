@@ -1,0 +1,52 @@
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export type Role = "expert" | "institution";
+
+export type Profile = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  role: Role | null;
+  status: "active" | "suspended";
+  is_admin: boolean;
+  is_verified: boolean;
+  created_at: string;
+};
+
+/** Signed-in user + profile, loaded once per request. */
+export const getSession = cache(async () => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { user: null, profile: null };
+
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, email, full_name, avatar_url, role, status, is_admin, is_verified, created_at")
+    .eq("id", user.id)
+    .single();
+
+  return { user, profile: (data as Profile | null) ?? null };
+});
+
+/** Where a signed-in user belongs. */
+export function homePathFor(profile: Profile | null): string {
+  if (!profile) return "/login";
+  if (profile.status === "suspended") return "/suspended";
+  if (!profile.role) return "/onboarding";
+  return profile.role === "expert" ? "/expert" : "/institution";
+}
+
+/** Use at the top of a role's layout. */
+export async function requireRole(role: Role): Promise<Profile> {
+  const { user, profile } = await getSession();
+  if (!user || !profile) redirect("/login");
+  if (profile.status === "suspended") redirect("/suspended");
+  if (profile.role !== role) redirect(homePathFor(profile));
+  return profile;
+}

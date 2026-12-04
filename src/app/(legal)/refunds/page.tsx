@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { SITE } from "@/lib/site";
+import { ContactBlock, LegalPage } from "@/components/marketing/legal-page";
+
+export const metadata: Metadata = { title: "Cancellation & Refund Policy", alternates: { canonical: "/refunds" } };
+
+export default function RefundsPage() {
+  const fee = `₹${SITE.membershipFeeInr}`;
+  const days = SITE.refundWindowDays;
+  return (
+    <LegalPage title="Cancellation & Refund Policy" intro="Clear rules for the one-time expert membership fee.">
+      <h2>1. What you pay for</h2>
+      <p>
+        InEdX charges Experts a one-time membership fee of <strong>{fee}</strong> (inclusive of any applicable taxes).
+        It activates lifetime access to Expert features. There are no subscriptions or renewals. Institution accounts
+        are free.
+      </p>
+
+      <h2>2. Cancellation</h2>
+      <p>
+        Because membership is a one-time purchase, there is nothing to cancel on a recurring basis. You can close your
+        account at any time by writing to <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.
+      </p>
+
+      <h2>3. Refunds</h2>
+      <ul>
+        <li>
+          <strong>Change of mind:</strong> if you ask within <strong>{days} days</strong> of payment, we refund the full{" "}
+          {fee}, no questions asked. Your Expert account is deactivated when the refund is issued.
+        </li>
+        <li>
+          <strong>Duplicate or failed payments:</strong> if you were charged more than once, or money was deducted but
+          your membership was not activated, we refund the extra or failed amount in full, whenever you tell us.
+        </li>
+        <li>
+          <strong>After {days} days:</strong> the fee is non-refundable, except where required by law.
+        </li>
+        <li>
+          <strong>Accounts closed for misuse:</strong> no refund is due if we suspend or close an account for breaking
+          our Terms of Service.
+        </li>
+      </ul>
+
+      <h2>4. How to request a refund</h2>
+      <p>
+        Email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a> from your account email address with the
+        subject <em>&quot;Refund request&quot;</em> and your receipt number (find it under{" "}
+        <em>Account → Payment receipt</em>).
+      </p>
+
+      <h2>5. Timelines</h2>
+      <p>
+        We approve eligible requests within 2 working days. Refunds go back to the original payment method through
+        Razorpay and usually reach you within <strong>5–7 working days</strong> of approval, depending on your bank.
+      </p>
+
+      <h2>6. Contact</h2>
+      <ContactBlock />
+    </LegalPage>
+  );
+}
