@@ -4,7 +4,13 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import type { ResumeDraft } from "@/lib/expert";
 
-const MODEL = "claude-haiku-5-5";
+const CLAUDE_MODEL = "claude-haiku-5-5";
+// Free Gemini is used until an Anthropic key is added. GEMINI_MODEL overrides the first choice.
+// Free-tier models are often busy, so the next one is tried when one is overloaded or unavailable.
+const GEMINI_MODELS = [
+  ...new Set([process.env.GEMINI_MODEL || "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]),
+];
+const PROMPT = "Extract this resume into the profile format.";
 
 const DraftSchema = z.object({
   full_name: z.string().nullable(),
@@ -72,19 +78,30 @@ Extract the person's professional profile exactly as the resume states it. Rules
 
 export type ResumeInput = { kind: "pdf"; base64: string } | { kind: "text"; text: string };
 
+/** True when some AI service is configured, so the resume upload can be offered. */
+export function resumeAiAvailable() {
+  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY);
+}
+
 export async function readResume(input: ResumeInput): Promise<ResumeDraft> {
+  if (process.env.ANTHROPIC_API_KEY) return readWithClaude(input);
+  if (process.env.GEMINI_API_KEY) return readWithGemini(input);
+  throw new Error("No AI service is configured.");
+}
+
+async function readWithClaude(input: ResumeInput): Promise<ResumeDraft> {
   const client = new Anthropic();
 
   const content: Anthropic.ContentBlockParam[] =
     input.kind === "pdf"
       ? [
           { type: "document", source: { type: "base64", media_type: "application/pdf", data: input.base64 } },
-          { type: "text", text: "Extract this resume into the profile format." },
+          { type: "text", text: PROMPT },
         ]
-      : [{ type: "text", text: `<resume>\n${input.text}\n</resume>\n\nExtract this resume into the profile format.` }];
+      : [{ type: "text", text: `<resume>\n${input.text}\n</resume>\n\n${PROMPT}` }];
 
   const response = await client.messages.parse({
-    model: MODEL,
+    model: CLAUDE_MODEL,
     max_tokens: 16000,
     system: SYSTEM,
     output_config: { effort: "low", format: zodOutputFormat(DraftSchema) },
@@ -96,6 +113,71 @@ export async function readResume(input: ResumeInput): Promise<ResumeDraft> {
   if (!response.parsed_output) throw new Error("The resume could not be read automatically.");
 
   return clean(response.parsed_output);
+}
+
+// JSON Schema for Gemini's structured output, built from the same zod schema.
+const geminiSchema = (() => {
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(DraftSchema) as Record<string, unknown>;
+  void _ignored;
+  return rest;
+})();
+
+async function readWithGemini(input: ResumeInput): Promise<ResumeDraft> {
+  const parts =
+    input.kind === "pdf"
+      ? [{ inlineData: { mimeType: "application/pdf", data: input.base64 } }, { text: PROMPT }]
+      : [{ text: `<resume>\n${input.text}\n</resume>\n\n${PROMPT}` }];
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      temperature: 0.1,
+      maxOutputTokens: 16000,
+      responseMimeType: "application/json",
+      responseJsonSchema: geminiSchema,
+    },
+  });
+
+  const deadline = Date.now() + 55_000;
+  let lastError: unknown;
+  for (const model of GEMINI_MODELS) {
+    const remaining = deadline - Date.now();
+    if (remaining < 5_000) break;
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+          body,
+          signal: AbortSignal.timeout(Math.min(remaining, 30_000)),
+        },
+      );
+      if (!res.ok) {
+        lastError = new Error(`Gemini ${model} ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
+        // Busy, rate-limited or retired model: try the next one. Anything else is a real failure.
+        if ([404, 429, 500, 503].includes(res.status)) continue;
+        throw lastError;
+      }
+
+      const data = (await res.json()) as {
+        candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+      };
+      const candidate = data.candidates?.[0];
+      if (candidate?.finishReason === "MAX_TOKENS") throw new Error("This resume is too long to read automatically.");
+      const raw = candidate?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+      if (!raw) throw new Error(`Gemini returned no text (${candidate?.finishReason ?? "unknown"}).`);
+
+      const parsed = DraftSchema.safeParse(JSON.parse(raw));
+      if (!parsed.success) throw new Error("The resume could not be read automatically.");
+      return clean(parsed.data);
+    } catch (e) {
+      lastError = e;
+      if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) continue;
+      throw e;
+    }
+  }
+  throw lastError ?? new Error("The resume could not be read automatically.");
 }
 
 // ---------- keep the AI output inside the database limits ----------

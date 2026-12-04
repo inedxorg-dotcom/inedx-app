@@ -65,7 +65,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Supabase</strong>: database, sign-in and file storage (data stored in Mumbai, India).</li>
         <li><strong>Razorpay</strong>: payment processing.</li>
-        <li><strong>Anthropic</strong>: AI used to read your resume and suggest profile details, only when you upload a resume. Anthropic does not use this data to train its models.</li>
+        <li><strong>Google (Gemini API)</strong>: AI used to read your resume and suggest profile details, only when you choose to upload a resume. While InEdX uses Google&apos;s free service tier, Google may use the content it receives to provide and improve its products, and it may be reviewed by people at Google. If you prefer, skip the upload and fill in your profile yourself.</li>
         <li><strong>Vercel</strong>: website hosting.</li>
         <li><strong>Our email provider</strong>: sends sign-in codes and service emails.</li>
       </ul>
