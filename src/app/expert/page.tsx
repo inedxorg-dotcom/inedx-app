@@ -2,12 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { loadExpertBundle, profileStrength } from "@/lib/expert";
 import { displayName, firstName, greeting } from "@/lib/names";
-import { ProfileHero } from "@/components/expert/profile-hero";
+import { Avatar } from "@/components/ui/avatar";
+import { VerifiedTick } from "@/components/ui/badge";
+import { HeroCover } from "@/components/expert/profile-hero";
 import { ShareProfileButton } from "@/components/expert/share-profile";
-import { BriefcaseIcon, CheckCircle, ChevronRight, EyeIcon, LinkIcon, ShieldIcon, SparkIcon, UploadIcon } from "@/components/app/icons";
+import { BriefcaseIcon, CheckCircle, ChevronRight, EyeIcon, LinkIcon, SparkIcon, UploadIcon } from "@/components/app/icons";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Home" };
+
+const TIPS = [
+  ["Be specific about what you teach", "\"Cloud security for final-year B.Tech\" gets more invitations than \"Cloud\"."],
+  ["Show proof of teaching", "Add past guest lectures, workshops or FDPs under Highlights."],
+  ["Say how you like to engage", "Pick lectures, workshops, mentoring and online or in-person in Teaching."],
+];
 
 export default async function ExpertHome() {
   const b = await loadExpertBundle();
@@ -15,100 +23,69 @@ export default async function ExpertHome() {
   const strength = profileStrength(b);
   const todo = strength.items.filter((i) => !i.done);
   const name = displayName(profile.full_name) ?? "Your name";
-  const level = strength.score >= 90 ? "All-star" : strength.score >= 70 ? "Strong" : strength.score >= 40 ? "Getting there" : "Just started";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">
-      {/* ---------- left: you ---------- */}
-      <aside className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
-        <div className="lg:hidden">
-          <p className="text-sm font-medium text-muted">{greeting()},</p>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">{firstName(profile.full_name) ?? "there"}</h1>
-        </div>
-
-        <ProfileHero
-          name={name}
-          email={profile.email}
-          avatarUrl={profile.avatar_url}
-          verified={profile.is_verified}
-          headline={expert.headline}
-          city={expert.city}
-          industry={expert.industry}
-        >
-          <div className="flex gap-2">
-            {expert.is_public ? (
-              <>
-                <ShareProfileButton path={`/e/${expert.slug}`} name={name} className="flex-1" label="Share" />
-                <Link
-                  href={`/e/${expert.slug}`}
-                  target="_blank"
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-4 text-[15px] font-semibold text-ink hover:bg-canvas"
-                >
-                  <EyeIcon className="size-[18px]" />
-                  View
-                </Link>
-              </>
-            ) : (
-              <Link
-                href="/expert/profile#link"
-                className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover"
-              >
-                Make my profile public
-              </Link>
-            )}
-            <Link
-              href="/expert/profile"
-              className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong px-4 text-[15px] font-semibold text-ink hover:bg-canvas"
-            >
-              Edit
-            </Link>
-          </div>
-        </ProfileHero>
-
-        {/* status tiles */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <Tile label="Strength" value={`${strength.score}%`} sub={level} tone={strength.score >= 70 ? "teal" : "brand"} />
-          <Tile label="Visibility" value={expert.is_public ? "Public" : "Hidden"} sub={expert.is_public ? "To colleges" : "Only you"} tone={expert.is_public ? "teal" : "warn"} />
-          <Tile label="Blue tick" value={profile.is_verified ? "Verified" : "Pending"} sub={profile.is_verified ? "By InEdX" : "Under review"} tone={profile.is_verified ? "brand" : "muted"} />
+    <div className="mx-auto grid max-w-5xl gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">
+      {/* desktop only: compact identity card, like LinkedIn's left rail */}
+      <aside className="hidden lg:block">
+        <div className="sticky top-24 overflow-hidden rounded-2xl border border-line bg-white">
+          <HeroCover className="h-14" />
+          <Link href="/expert/profile" className="block px-4 pb-4 hover:bg-canvas/60">
+            <div className="relative z-10 -mt-7 w-fit rounded-full">
+              <Avatar name={profile.full_name} email={profile.email} src={profile.avatar_url} size={56} className="ring-[3px] ring-white" />
+            </div>
+            <div className="mt-2 flex items-center gap-1">
+              <p className="truncate font-semibold text-ink">{name}</p>
+              {profile.is_verified && <VerifiedTick size={16} />}
+            </div>
+            <p className="line-clamp-2 text-sm text-muted">{expert.headline || "Add a headline"}</p>
+          </Link>
+          <dl className="border-t border-line text-sm">
+            <Stat label="Profile strength" value={`${strength.score}%`} />
+            <Stat label="Visibility" value={expert.is_public ? "Public" : "Hidden"} />
+            <Stat label="Blue tick" value={profile.is_verified ? "Verified" : "Pending"} />
+          </dl>
         </div>
       </aside>
 
-      {/* ---------- right: what to do ---------- */}
-      <div className="flex min-w-0 flex-col gap-5">
-        <div className="hidden lg:block">
-          <p className="text-sm font-medium text-muted">{greeting()},</p>
-          <h1 className="text-[28px] font-bold tracking-tight text-ink">{firstName(profile.full_name) ?? "there"}</h1>
-        </div>
+      <div className="flex min-w-0 flex-col gap-4">
+        <header>
+          <p className="text-sm text-muted">{greeting()},</p>
+          <h1 className="text-[22px] font-bold tracking-tight text-ink sm:text-2xl">{firstName(profile.full_name) ?? "there"} 👋</h1>
+        </header>
 
         {!expert.profile_setup_done && (
-          <Link href="/expert/setup" className="group flex items-center gap-4 rounded-2xl border border-brand/25 bg-brand-soft p-4 sm:p-5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+          <Link href="/expert/setup" className="group flex items-center gap-3.5 rounded-2xl border border-brand/25 bg-brand-soft p-4 active:scale-[0.99]">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
               <UploadIcon className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-ink">Fill your profile from your resume</span>
-              <span className="block text-sm text-ink-2">Upload a PDF or LinkedIn export. AI does the typing.</span>
+              <span className="block text-[15px] font-semibold text-ink">Fill your profile from your resume</span>
+              <span className="block text-sm text-ink-2">AI does the typing in about 20 seconds.</span>
             </span>
-            <ChevronRight className="size-5 shrink-0 text-brand transition-transform group-hover:translate-x-0.5" />
+            <ChevronRight className="size-5 shrink-0 text-brand" />
           </Link>
         )}
 
         {todo.length > 0 ? (
           <Card>
-            <div className="flex items-start justify-between gap-4 p-5 pb-4">
-              <div>
-                <h2 className="text-lg font-semibold text-ink">Complete your profile</h2>
-                <p className="mt-0.5 text-sm text-muted">Complete profiles get invited first.</p>
+            <div className="p-4 pb-3 sm:p-5 sm:pb-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-base font-semibold text-ink">Complete your profile</h2>
+                <span className="text-sm font-semibold text-brand tabular-nums">{strength.score}%</span>
               </div>
-              <Ring score={strength.score} />
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-line">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${strength.score}%` }} />
+              </div>
+              <p className="mt-2 text-sm text-muted">Complete profiles get invited first.</p>
             </div>
             <ul className="border-t border-line">
-              {todo.slice(0, 5).map((i) => (
+              {todo.slice(0, 3).map((i) => (
                 <li key={i.label} className="border-b border-line last:border-0">
-                  <Link href={i.href} className="flex items-center gap-3 px-5 py-3.5 hover:bg-canvas">
+                  <Link href={i.href} className="flex items-center gap-3 px-4 py-3.5 active:bg-canvas sm:px-5 sm:hover:bg-canvas">
                     <span className="size-5 shrink-0 rounded-full border-2 border-line-strong" aria-hidden="true" />
                     <span className="min-w-0 flex-1 text-[15px] text-ink-2">{i.label}</span>
-                    <span className="shrink-0 rounded-full bg-teal-soft px-2 py-0.5 text-xs font-semibold text-teal-text">+{i.weight}%</span>
+                    <span className="shrink-0 text-xs font-semibold text-teal-text">+{i.weight}%</span>
                     <ChevronRight className="size-4 shrink-0 text-subtle" />
                   </Link>
                 </li>
@@ -116,69 +93,87 @@ export default async function ExpertHome() {
             </ul>
           </Card>
         ) : (
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
-              <SparkIcon className="size-6" />
+          <Card className="flex items-center gap-3.5 p-4 sm:p-5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
+              <SparkIcon className="size-5" />
             </span>
-            <div>
-              <h2 className="font-semibold text-ink">Your profile is All-star</h2>
-              <p className="text-sm text-muted">It&apos;s complete and ready for colleges. Keep it fresh as your work grows.</p>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-ink">All-star profile</h2>
+              <p className="text-sm text-muted">Complete and ready for colleges.</p>
             </div>
+            <CheckCircle className="ml-auto size-6 shrink-0 text-teal" />
           </Card>
         )}
 
-        <Card className="p-5">
-          <div className="flex items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-              <BriefcaseIcon className="size-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="font-semibold text-ink">Opportunities from colleges</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted">
-                No invitations yet. We&apos;re onboarding verified colleges now. When one wants you for a session,
-                you&apos;ll see it here and get an email.
-              </p>
-              <Link href="/expert/opportunities" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
-                How invitations work <ChevronRight className="size-4" />
-              </Link>
-            </div>
+        <Card className="p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-ink">Opportunities</h2>
+            <Link href="/expert/opportunities" className="text-sm font-semibold text-brand">See all</Link>
           </div>
-        </Card>
-
-        {expert.is_public && (
-          <Card className="p-5">
-            <div className="flex items-start gap-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
-                <LinkIcon className="size-6" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-semibold text-ink">Get noticed faster</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
-                  Add your InEdX link to your LinkedIn &quot;Featured&quot; section and email signature. Your phone and email
-                  stay private.
-                </p>
-                <p className="mt-3 truncate rounded-xl bg-canvas px-3 py-2.5 font-mono text-sm text-ink-2">/e/{expert.slug}</p>
-                <ShareProfileButton path={`/e/${expert.slug}`} name={name} label="Share my profile" className="mt-3 w-full sm:w-auto" />
-              </div>
-            </div>
-          </Card>
-        )}
-
-        <Card className="flex items-center gap-4 p-5">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-canvas text-ink-2">
-            <ShieldIcon className="size-6" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-semibold text-ink">Lifetime membership · Active</h2>
-            <p className="text-sm text-muted">
-              One-time payment. No renewals.{" "}
-              <Link href="/expert/receipt" className="font-semibold text-brand hover:underline">
-                View receipt
-              </Link>
+          <div className="mt-3 flex items-center gap-3.5 rounded-xl bg-canvas p-3.5">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand">
+              <BriefcaseIcon className="size-5" />
+            </span>
+            <p className="text-sm leading-relaxed text-ink-2">
+              No invitations yet. We&apos;re onboarding verified colleges. You&apos;ll be notified here and by email.
             </p>
           </div>
-          <CheckCircle className="size-6 shrink-0 text-teal" />
         </Card>
+
+        {expert.is_public ? (
+          <Card className="p-4 sm:p-5">
+            <div className="flex items-start gap-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
+                <LinkIcon className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[15px] font-semibold text-ink">Share your InEdX profile</h2>
+                <p className="mt-0.5 text-sm text-muted">Add it to LinkedIn and your email signature.</p>
+              </div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <ShareProfileButton path={`/e/${expert.slug}`} name={name} label="Share" className="flex-1" />
+              <Link
+                href={`/e/${expert.slug}`}
+                target="_blank"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong text-[15px] font-semibold text-ink active:bg-canvas"
+              >
+                <EyeIcon className="size-[18px]" />
+                Preview
+              </Link>
+            </div>
+          </Card>
+        ) : (
+          <Link href="/expert/profile#link" className="flex items-center gap-3.5 rounded-2xl border border-warn/30 bg-warn-soft p-4">
+            <EyeIcon className="size-6 shrink-0 text-warn" />
+            <span className="min-w-0 flex-1 text-[15px] text-ink">
+              <span className="font-semibold">Your profile is hidden.</span> Make it public so colleges can find you.
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-warn" />
+          </Link>
+        )}
+
+        <Card className="p-4 sm:p-5">
+          <h2 className="text-base font-semibold text-ink">Tips to get invited</h2>
+          <ul className="mt-3 flex flex-col gap-3.5">
+            {TIPS.map(([t, d], i) => (
+              <li key={t} className="flex gap-3">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">{i + 1}</span>
+                <div>
+                  <p className="text-[15px] font-medium text-ink">{t}</p>
+                  <p className="text-sm text-muted">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <p className="pb-2 text-center text-xs text-subtle">
+          Lifetime member ·{" "}
+          <Link href="/expert/receipt" className="font-medium text-brand">
+            View receipt
+          </Link>
+        </p>
       </div>
     </div>
   );
@@ -188,43 +183,11 @@ function Card({ className, children }: { className?: string; children: React.Rea
   return <section className={cn("overflow-hidden rounded-2xl border border-line bg-white", className)}>{children}</section>;
 }
 
-const TONES = {
-  teal: "text-teal-text",
-  brand: "text-brand",
-  warn: "text-warn",
-  muted: "text-ink-2",
-};
-
-function Tile({ label, value, sub, tone }: { label: string; value: string; sub: string; tone: keyof typeof TONES }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-white px-3 py-3">
-      <span className="truncate text-[11px] font-semibold tracking-wide text-subtle uppercase">{label}</span>
-      <span className={cn("mt-1 truncate text-base font-bold", TONES[tone])}>{value}</span>
-      <span className="truncate text-xs text-muted">{sub}</span>
-    </div>
-  );
-}
-
-function Ring({ score }: { score: number }) {
-  const r = 22;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="relative size-14 shrink-0" role="img" aria-label={`Profile ${score}% complete`}>
-      <svg viewBox="0 0 56 56" className="size-14 -rotate-90">
-        <circle cx="28" cy="28" r={r} fill="none" stroke="var(--color-line)" strokeWidth="5" />
-        <circle
-          cx="28"
-          cy="28"
-          r={r}
-          fill="none"
-          stroke={score >= 70 ? "var(--color-teal)" : "var(--color-brand)"}
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - score / 100)}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-ink tabular-nums">{score}%</span>
+    <div className="flex items-center justify-between px-4 py-2.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="font-semibold text-ink">{value}</dd>
     </div>
   );
 }

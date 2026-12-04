@@ -129,15 +129,21 @@ export type ExpertBundle = {
 };
 
 /** Expert account + expert profile. Redirects to payment unless `allowUnpaid`. */
-export const requireExpert = cache(async (allowUnpaid = false) => {
+// Loaded once per request, however many layouts and pages ask for it.
+const loadExpert = cache(async () => {
   const profile = await requireRole("expert");
   const supabase = await createClient();
   const { data } = await supabase.from("expert_profiles").select("*").eq("profile_id", profile.id).maybeSingle();
   const expert = data as ExpertProfile | null;
   if (!expert) throw new Error("Your expert profile could not be loaded. Please refresh the page.");
-  if (!allowUnpaid && expert.membership_status !== "active") redirect("/expert/activate");
   return { profile, expert };
 });
+
+export async function requireExpert(allowUnpaid = false) {
+  const result = await loadExpert();
+  if (!allowUnpaid && result.expert.membership_status !== "active") redirect("/expert/activate");
+  return result;
+}
 
 /** Everything on an expert's profile, for the editor and dashboard. */
 export async function loadExpertBundle(): Promise<ExpertBundle> {
@@ -187,9 +193,4 @@ export function profileStrength(b: Pick<ExpertBundle, "profile" | "expert" | "ex
 export function publicProfileUrl(slug: string) {
   const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "";
   return `${base}/e/${slug}`;
-}
-
-export function formatMonth(d: string | null) {
-  if (!d) return null;
-  return new Date(d).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 }

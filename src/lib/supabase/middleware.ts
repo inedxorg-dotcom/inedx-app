@@ -30,10 +30,9 @@ export async function updateSession(request: NextRequest, rewriteTo?: URL) {
     },
   );
 
-  // Refreshes the session cookie. Do not remove.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes the session cookie when needed and verifies the token. Do not remove.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = (rewriteTo ?? request.nextUrl).pathname;
   const isAdminArea = path.startsWith("/admin") && !path.startsWith("/admin/login");

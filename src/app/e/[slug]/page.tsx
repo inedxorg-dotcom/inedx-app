@@ -10,16 +10,8 @@ import { VerifiedTick } from "@/components/ui/badge";
 import { HeroCover } from "@/components/expert/profile-hero";
 import { MapPinIcon } from "@/components/app/icons";
 import { displayName, firstName } from "@/lib/names";
+import { dateRange } from "@/lib/dates";
 
-/** "Jan 2020 – Present", "Jan 2020 – Mar 2023", "Current role" … never a dangling dash. */
-function dateRange(start: string | null, end: string | null, current: boolean) {
-  const from = formatMonth(start);
-  const to = current ? "Present" : formatMonth(end);
-  if (from && to) return `${from} – ${to}`;
-  if (from) return from;
-  if (to) return current ? "Current role" : to;
-  return null;
-}
 
 type PublicExpert = {
   slug: string;
@@ -92,7 +84,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
           <Link href="/" aria-label="InEdX">
             <Logo height={24} />
           </Link>
-          <Link href="/signup?as=expert" className="text-sm font-semibold text-brand hover:underline">
+          <Link href="/signup?as=expert" className="inline-flex h-10 items-center rounded-full border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand-soft">
             Join as an expert
           </Link>
         </div>

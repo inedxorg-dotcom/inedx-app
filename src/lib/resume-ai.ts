@@ -112,7 +112,7 @@ async function readWithClaude(input: ResumeInput): Promise<ResumeDraft> {
   if (response.stop_reason === "max_tokens") throw new Error("This resume is too long to read automatically.");
   if (!response.parsed_output) throw new Error("The resume could not be read automatically.");
 
-  return clean(response.parsed_output);
+  return cleanDraft(response.parsed_output);
 }
 
 // JSON Schema for Gemini's structured output, built from the same zod schema.
@@ -170,7 +170,7 @@ async function readWithGemini(input: ResumeInput): Promise<ResumeDraft> {
 
       const parsed = DraftSchema.safeParse(JSON.parse(raw));
       if (!parsed.success) throw new Error("The resume could not be read automatically.");
-      return clean(parsed.data);
+      return cleanDraft(parsed.data);
     } catch (e) {
       lastError = e;
       if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) continue;
@@ -200,7 +200,8 @@ const url = (s: string | null) => {
   }
 };
 
-function clean(d: z.infer<typeof DraftSchema>): ResumeDraft {
+/** Keeps AI output inside the database limits. Exported for tests. */
+export function cleanDraft(d: z.infer<typeof DraftSchema>): ResumeDraft {
   return {
     full_name: cut(d.full_name, 120),
     headline: cut(d.headline, 160),

@@ -33,3 +33,8 @@ export const HIGHLIGHT_KINDS = [
 export function labelFor(list: readonly { key: string; label: string }[], key: string) {
   return list.find((i) => i.key === key)?.label ?? key;
 }
+
+export function formatMonth(d: string | null) {
+  if (!d) return null;
+  return new Date(d).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+}

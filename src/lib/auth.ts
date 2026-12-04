@@ -16,22 +16,26 @@ export type Profile = {
   created_at: string;
 };
 
-/** Signed-in user + profile, loaded once per request. */
+/**
+ * Signed-in user + profile, loaded once per request.
+ * getClaims() verifies the session token's signature (locally when the project uses
+ * asymmetric signing keys), so pages don't make an extra round trip to Supabase Auth.
+ */
 export const getSession = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
-  if (!user) return { user: null, profile: null };
+  if (!claims?.sub) return { user: null, profile: null };
+  const user = { id: claims.sub, email: (claims.email as string | undefined) ?? null };
 
-  const { data } = await supabase
+  const { data: row } = await supabase
     .from("profiles")
     .select("id, email, full_name, avatar_url, role, status, is_admin, is_verified, created_at")
     .eq("id", user.id)
     .single();
 
-  return { user, profile: (data as Profile | null) ?? null };
+  return { user, profile: (row as Profile | null) ?? null };
 });
 
 /** Where a signed-in user belongs. */

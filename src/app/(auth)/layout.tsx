@@ -43,7 +43,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" aria-label="InEdX home">
             <Logo height={24} />
           </Link>
-          <Link href="/" className="text-sm font-semibold text-muted hover:text-ink">
+          <Link href="/" className="-mr-3 inline-flex h-11 items-center rounded-full px-3 text-sm font-semibold text-muted hover:text-ink active:bg-canvas">
             ← Home
           </Link>
         </header>
