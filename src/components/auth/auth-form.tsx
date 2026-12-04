@@ -8,6 +8,9 @@ import { isPersonalEmail, isValidEmail } from "@/lib/email-domains";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+/** Turn on once the Google provider is configured in Supabase. */
+const GOOGLE_SIGN_IN = false;
+
 type Mode = "login" | "signup";
 type Audience = "expert" | "institution";
 
@@ -180,6 +183,8 @@ export function AuthForm({ mode, audience }: { mode: Mode; audience?: Audience }
         </p>
       </div>
 
+      {GOOGLE_SIGN_IN && (
+        <>
       <Button
         type="button"
         variant="secondary"
@@ -201,6 +206,9 @@ export function AuthForm({ mode, audience }: { mode: Mode; audience?: Audience }
       <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-subtle">
         <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
       </div>
+
+        </>
+      )}
 
       <form onSubmit={sendCode} className="flex flex-col gap-4" noValidate>
         <Input
