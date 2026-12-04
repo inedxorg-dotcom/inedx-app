@@ -5,6 +5,7 @@ import { displayName } from "@/lib/names";
 import { SITE } from "@/lib/site";
 import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
+import { SetPasswordForm } from "@/components/app/set-password-form";
 import {
   ChevronRight,
   DocIcon,
@@ -45,6 +46,25 @@ export default async function AccountPage() {
         {expert.is_public && <Row href={`/e/${expert.slug}`} external icon={<EyeIcon />} label="View public profile" />}
         <Row href="/expert/profile#link" icon={<LinkIcon />} label="Profile link and visibility" hint={expert.is_public ? "Public" : "Hidden"} />
       </Group>
+
+      {profile.is_admin && (
+        <section className="rounded-2xl border border-brand/25 bg-white p-4 sm:p-5">
+          <h2 className="text-base font-semibold text-ink">Admin console</h2>
+          <p className="mt-1 text-sm text-muted">
+            Set a password for the admin console. After signing in there, you&apos;ll add a 6-digit code from an
+            authenticator app.
+          </p>
+          <div className="mt-4">
+            <SetPasswordForm />
+          </div>
+          <Link
+            href="/admin"
+            className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-full border border-brand text-[15px] font-semibold text-brand hover:bg-brand-soft"
+          >
+            Open admin console
+          </Link>
+        </section>
+      )}
 
       <Group title="Membership">
         <Row href="/expert/receipt" icon={<ReceiptIcon />} label="Payment receipt" />
