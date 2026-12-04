@@ -6,7 +6,6 @@ export const metadata: Metadata = { title: "Cancellation & Refund Policy", alter
 
 export default function RefundsPage() {
   const fee = `₹${SITE.membershipFeeInr}`;
-  const days = SITE.refundWindowDays;
   return (
     <LegalPage title="Cancellation & Refund Policy" intro="Clear rules for the one-time expert membership fee.">
       <h2>1. What you pay for</h2>
@@ -23,28 +22,31 @@ export default function RefundsPage() {
       </p>
 
       <h2>3. Refunds</h2>
+      <p>
+        Your membership is activated the moment your payment succeeds, giving you immediate access to Expert
+        features. For this reason <strong>the membership fee is non-refundable once your membership is active</strong>,
+        except in the cases below or where required by law.
+      </p>
       <ul>
         <li>
-          <strong>Change of mind:</strong> if you ask within <strong>{days} days</strong> of payment, we refund the full{" "}
-          {fee}, no questions asked. Your Expert account is deactivated when the refund is issued.
+          <strong>Duplicate payments:</strong> if you were charged more than once for the same membership, we refund
+          every extra payment in full.
         </li>
         <li>
-          <strong>Duplicate or failed payments:</strong> if you were charged more than once, or money was deducted but
-          your membership was not activated, we refund the extra or failed amount in full, whenever you tell us.
-        </li>
-        <li>
-          <strong>After {days} days:</strong> the fee is non-refundable, except where required by law.
+          <strong>Failed activation:</strong> if money was deducted but your membership was not activated, we either
+          activate it or refund the full {fee}, whichever you prefer.
         </li>
         <li>
           <strong>Accounts closed for misuse:</strong> no refund is due if we suspend or close an account for breaking
           our Terms of Service.
         </li>
       </ul>
+      <p>Please read the membership details before paying. If you have any questions, contact us first.</p>
 
       <h2>4. How to request a refund</h2>
       <p>
         Email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a> from your account email address with the
-        subject <em>&quot;Refund request&quot;</em> and your receipt number (find it under{" "}
+        subject <em>&quot;Refund request&quot;</em>, your receipt number or Razorpay payment ID (find it under{" "}
         <em>Account → Payment receipt</em>).
       </p>
 

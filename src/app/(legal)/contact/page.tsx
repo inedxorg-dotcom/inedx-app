@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Contact us", alternates: { canonical
 export default function ContactPage() {
   const cards = [
     { title: "General and support", body: "Questions about your account, profile or payment.", value: SITE.supportEmail, href: `mailto:${SITE.supportEmail}` },
-    { title: "Phone", body: "Monday to Friday, 10 am to 6 pm IST.", value: SITE.phone, href: `tel:${SITE.phone.replace(/[^+\d]/g, "")}` },
+    { title: "Phone", body: `${SITE.supportHours}.`, value: SITE.phone, href: `tel:${SITE.phone.replace(/[^+\d]/g, "")}` },
     { title: "Grievance Officer", body: `${SITE.grievanceOfficer.name}. Complaints about content, privacy or conduct.`, value: SITE.grievanceOfficer.email, href: `mailto:${SITE.grievanceOfficer.email}` },
   ];
 

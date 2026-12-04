@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     q: "Can I get a refund?",
-    a: `Yes. If you change your mind, ask within ${SITE.refundWindowDays} days of paying and we'll refund you in full. See our Cancellation & Refund Policy for details.`,
+    a: "The membership fee is non-refundable once your membership is active. If you were charged twice, or money was deducted but your membership wasn't activated, we refund it in full. See our Cancellation & Refund Policy.",
   },
 ];
 
@@ -264,7 +264,7 @@ export default async function Landing() {
             <p className="mt-6 text-center text-sm text-muted">
               Prices in Indian Rupees.{" "}
               <Link href="/refunds" className="font-medium text-brand hover:underline">
-                {SITE.refundWindowDays}-day refund policy
+                Cancellation & refund policy
               </Link>
               .
             </p>

@@ -11,6 +11,9 @@ import {
   TeachingForm,
 } from "@/components/expert/profile-forms";
 import { StrengthMeter } from "@/components/expert/strength-meter";
+import { ProfileHero } from "@/components/expert/profile-hero";
+import { ShareProfileButton } from "@/components/expert/share-profile";
+import { displayName } from "@/lib/names";
 
 export const metadata: Metadata = { title: "Edit profile" };
 
@@ -34,51 +37,89 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
     ["link", "Profile link"],
   ];
 
+  const name = displayName(b.profile.full_name) ?? "Your name";
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
       <aside className="hidden lg:block">
         <div className="sticky top-24 flex flex-col gap-4">
-          <StrengthMeter score={strength.score} compact />
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <StrengthMeter score={strength.score} compact />
+          </div>
           <nav aria-label="Profile sections" className="flex flex-col">
             {nav.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-sm font-medium text-ink-2 hover:bg-white hover:text-ink">
+              <a key={id} href={`#${id}`} className="rounded-lg px-3 py-2 text-sm font-medium text-ink-2 hover:bg-canvas hover:text-ink">
                 {label}
               </a>
             ))}
           </nav>
-          {b.expert.is_public && (
-            <Link href={`/e/${b.expert.slug}`} target="_blank" className="px-3 text-sm font-semibold text-brand hover:underline">
-              View public profile ↗
-            </Link>
-          )}
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Your profile</h1>
-            <p className="mt-1 text-[15px] text-muted">Changes save section by section.</p>
+      <div className="flex min-w-0 flex-col gap-5">
+        <ProfileHero
+          name={name}
+          email={b.profile.email}
+          avatarUrl={b.profile.avatar_url}
+          verified={b.profile.is_verified}
+          headline={b.expert.headline}
+          city={b.expert.city}
+          industry={b.expert.industry}
+          photoHref="#photo"
+        >
+          <div className="flex flex-col gap-4">
+            <div className="lg:hidden">
+              <StrengthMeter score={strength.score} compact />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {b.expert.is_public && (
+                <>
+                  <ShareProfileButton path={`/e/${b.expert.slug}`} name={name} label="Share" />
+                  <Link
+                    href={`/e/${b.expert.slug}`}
+                    target="_blank"
+                    className="inline-flex h-10 items-center justify-center rounded-full border border-line-strong px-5 text-[15px] font-semibold text-ink hover:bg-canvas"
+                  >
+                    View as college
+                  </Link>
+                </>
+              )}
+              {!b.expert.resume_path && (
+                <Link
+                  href="/expert/setup"
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-brand px-5 text-[15px] font-semibold text-brand hover:bg-brand-soft"
+                >
+                  Fill from resume
+                </Link>
+              )}
+            </div>
           </div>
-          {!b.expert.resume_path && (
-            <Link href="/expert/setup" className="text-sm font-semibold text-brand hover:underline">
-              Fill from resume instead
-            </Link>
-          )}
-        </div>
+        </ProfileHero>
+
+        {/* phone: swipeable section tabs */}
+        <nav
+          aria-label="Profile sections"
+          className="sticky top-14 z-20 -mx-4 overflow-x-auto border-b border-line bg-white/95 px-4 py-2.5 backdrop-blur [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:hidden [&::-webkit-scrollbar]:hidden"
+        >
+          <ul className="flex w-max gap-2">
+            {nav.map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`} className="block rounded-full border border-line-strong px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-ink-2 active:bg-canvas">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {filled && (
-          <div role="status" className="rounded-card border border-teal/30 bg-teal-soft px-5 py-4 text-[15px] text-teal-text">
+          <div role="status" className="rounded-2xl border border-teal/30 bg-teal-soft px-5 py-4 text-[15px] text-teal-text">
             <span className="font-semibold">Your resume has been added.</span> Look through each section, add a photo,
             and choose how you&apos;d like to work with colleges.
           </div>
         )}
 
-        <div className="lg:hidden">
-          <StrengthMeter score={strength.score} compact />
-        </div>
-
-        <Card id="photo" title="Profile photo">
+        <Card id="photo" title="Profile photo" description="A clear, friendly headshot. Profiles with photos get far more attention.">
           <PhotoUpload userId={b.profile.id} name={b.profile.full_name} email={b.profile.email} avatarUrl={b.profile.avatar_url} />
         </Card>
         <Card id="basics" title="Basics">
@@ -106,7 +147,7 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
         >
           <ItemSection section="highlight" items={b.highlights} addLabel="Add highlight" />
         </Card>
-        <Card id="link" title="Public profile link">
+        <Card id="link" title="Public profile link" description="Share this link anywhere. Your phone, email and fees are never shown.">
           <LinkForm slug={b.expert.slug} isPublic={b.expert.is_public} origin={shortOrigin} />
         </Card>
       </div>
@@ -116,7 +157,7 @@ export default async function ProfileEditor({ searchParams }: { searchParams: Pr
 
 function Card({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-card border border-line bg-white p-5 shadow-card sm:p-6">
+    <section id={id} className="scroll-mt-32 rounded-2xl border border-line bg-white p-5 sm:p-6 lg:scroll-mt-24">
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-ink">{title}</h2>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
