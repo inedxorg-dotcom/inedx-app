@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE } from "@/lib/site";
 import { requireExpert } from "@/lib/expert";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/brand/logo";
@@ -81,7 +82,7 @@ export default async function ReceiptPage() {
           </tbody>
         </table>
         <p className="text-xs leading-relaxed text-muted">
-          Paid online via Razorpay. This is a computer-generated receipt and needs no signature. Questions:
+          Paid online via Razorpay. It may appear on your bank or UPI statement as &quot;{SITE.statementName}&quot;. This is a computer-generated receipt and needs no signature. Questions:
           support@inedx.org
         </p>
       </article>

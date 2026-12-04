@@ -14,6 +14,11 @@ export default function RefundsPage() {
         It activates lifetime access to Expert features. There are no subscriptions or renewals. Institution accounts
         are free.
       </p>
+      <p>
+        Payments are processed securely by Razorpay. On your bank, card or UPI statement the payment may appear under
+        the name <strong>&quot;{SITE.statementName}&quot;</strong>, the registered brand of InEdX&apos;s operator,{" "}
+        {SITE.operator}.
+      </p>
 
       <h2>2. Cancellation</h2>
       <p>

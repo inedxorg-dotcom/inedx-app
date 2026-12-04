@@ -21,6 +21,8 @@ export const SITE = {
   /** Required under India's IT Rules and DPDP Act: a named person for complaints. */
   grievanceOfficer: { name: "Syed Luqmaan", email: "grievance@inedx.org" },
 
+  /** How the payment shows on bank / UPI statements (Razorpay brand name). */
+  statementName: "Ariar Tech",
   membershipFeeInr: 299,
   legalUpdated: "4 December 2026",
 } as const;
