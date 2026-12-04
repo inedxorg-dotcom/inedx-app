@@ -230,7 +230,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 100,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -274,27 +274,27 @@
       "otp_expiry": 600,
 
       // Use a production-ready SMTP server
-      // "smtp": {
-      //   "enabled": true,
-      //   "host": "smtp.sendgrid.net",
-      //   "port": 587,
-      //   "user": "apikey",
-      //   "pass": "env(SENDGRID_API_KEY)",
-      //   "admin_email": "admin@email.com",
-      //   "sender_name": "Admin"
-      // },
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.resend.com",
+        "port": 465,
+        "user": "resend",
+        "pass": "env(RESEND_API_KEY)",
+        "admin_email": "noreply@inedx.org",
+        "sender_name": "InEdX"
+      },
 
-      // InEdX 6-digit code emails. Enable once custom SMTP is set up (free plan blocks templates otherwise).
-      // "template": {
-      //   "confirmation": {
-      //     "subject": "Your InEdX code: {{ .Token }}",
-      //     "content_path": "./supabase/templates/otp.html"
-      //   },
-      //   "magic_link": {
-      //     "subject": "Your InEdX code: {{ .Token }}",
-      //     "content_path": "./supabase/templates/otp.html"
-      //   }
-      // },
+      // InEdX 6-digit code emails (sent through Resend).
+      "template": {
+        "confirmation": {
+          "subject": "Your InEdX code: {{ .Token }}",
+          "content_path": "./supabase/templates/otp.html"
+        },
+        "magic_link": {
+          "subject": "Your InEdX code: {{ .Token }}",
+          "content_path": "./supabase/templates/otp.html"
+        }
+      },
 
       // Uncomment to customize email template
       // "template": {

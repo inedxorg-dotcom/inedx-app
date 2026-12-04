@@ -86,12 +86,13 @@ function firstIssue(e: z.ZodError) {
 // Profile setup: resume or fill later
 // =====================================================================
 
-export async function skipSetup() {
+export async function skipSetup(): Promise<ActionState> {
   const { profile } = await requireExpert();
   const supabase = await createClient();
-  await supabase.from("expert_profiles").update({ profile_setup_done: true }).eq("profile_id", profile.id);
+  const { error } = await supabase.from("expert_profiles").update({ profile_setup_done: true }).eq("profile_id", profile.id);
+  if (error) return fail("Something went wrong. Please try again.");
   refresh();
-  redirect("/expert/profile");
+  return done();
 }
 
 /** Reads an uploaded resume with AI and stores the draft for review. */

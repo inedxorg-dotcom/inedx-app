@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { discardResumeDraft, skipSetup } from "@/app/expert/actions";
+import { discardResumeDraft } from "@/app/expert/actions";
 import { requireExpert, type ResumeDraft } from "@/lib/expert";
-import { ApplyDraftButton, ResumeUpload } from "@/components/expert/resume-upload";
+import { ApplyDraftButton, ResumeUpload, SkipSetupButton } from "@/components/expert/resume-upload";
 
 export const metadata: Metadata = { title: "Set up your profile" };
 // Reading a resume with AI can take up to a minute.
@@ -43,10 +43,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
             </p>
           </div>
 
-          <form action={skipSetup} className="flex flex-col items-center gap-1 text-center">
-            <button className="text-[15px] font-semibold text-brand hover:underline">I&apos;ll fill it in myself</button>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <SkipSetupButton />
             <span className="text-sm text-muted">You can upload a resume later too.</span>
-          </form>
+          </div>
         </>
       )}
     </div>

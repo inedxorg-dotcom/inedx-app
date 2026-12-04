@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { applyResumeDraft, processResume } from "@/app/expert/actions";
+import { applyResumeDraft, processResume, skipSetup } from "@/app/expert/actions";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Spinner } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -150,5 +150,36 @@ export function ApplyDraftButton() {
         Looks good, add to my profile
       </Button>
     </div>
+  );
+}
+
+/** "I'll fill it in myself": marks setup done, then opens the profile editor. */
+export function SkipSetupButton() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            const res = await skipSetup();
+            if (res?.error) throw new Error(res.error);
+            window.location.assign("/expert/profile");
+          } catch {
+            setBusy(false);
+            setError("Something went wrong. Please try again.");
+          }
+        }}
+        className="inline-flex items-center gap-2 text-[15px] font-semibold text-brand hover:underline disabled:opacity-60"
+      >
+        {busy && <Spinner className="size-4" />}
+        I&apos;ll fill it in myself
+      </button>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+    </>
   );
 }
