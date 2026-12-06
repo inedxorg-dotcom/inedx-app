@@ -66,7 +66,7 @@ function ReplyForm({
     onDone();
     ui.saved(
       mode === "accept"
-        ? { title: "Request accepted", message: `We've told ${institution} and shared your contact details with them.` }
+        ? { title: "Request accepted", message: `We've told ${institution} and shared your contact details with them.`, celebrate: true }
         : { title: "Reply sent", message: `We've let ${institution} know. Thank you for replying.` },
     );
     // Only when a new successful result arrives.

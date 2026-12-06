@@ -77,15 +77,32 @@ body {
 /* ---------- App motion: sheets, dialogs, menus ---------- */
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes pop-in { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes screen-in { from { opacity: 0; } to { opacity: 1; } } /* opacity only: a transform would break bars fixed to the bottom */
+.animate-screen { animation: screen-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes check-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 .animate-sheet { animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-pop { animation: pop-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-fade { animation: fade-in 160ms ease-out; }
 .animate-check { stroke-dasharray: 24; animation: check-draw 360ms 120ms ease-out both; }
+/* Confetti for big moments (blue tick, request accepted) */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--drift), 420px, 0) rotate(var(--spin)); opacity: 0; }
+}
+.confetti span { position: absolute; top: 0; animation: confetti-fall 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) both; }
 dialog::backdrop { background: rgb(16 24 40 / 0.5); animation: fade-in 160ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet, .animate-pop, .animate-fade, .animate-check, dialog::backdrop { animation: none; }
+  .confetti { display: none; }
+  .animate-screen { animation: none; }
+  button:not(:disabled):active { transform: none; }
+}
+
+/* Every button gives a small "press" when tapped */
+@layer base {
+  button { transition-property: color, background-color, border-color, box-shadow, transform; transition-duration: 120ms; }
+  button:not(:disabled):active { transform: scale(0.97); }
 }
 
 /* Tap highlight off: we draw our own pressed states */

@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { Dialog } from "@/components/ui/dialog";
+import { Confetti } from "@/components/ui/confetti";
 
 /** App-wide actions any screen can call: confirm a save, start the tour, open help. */
 type AppUI = {
-  saved: (opts?: { title?: string; message?: string }) => void;
+  saved: (opts?: { title?: string; message?: string; celebrate?: boolean }) => void;
   startTour: () => void;
   openHelp: () => void;
 };
@@ -30,10 +31,11 @@ export function AppUIProvider({
   openHelp: () => void;
   children: React.ReactNode;
 }) {
-  const [msg, setMsg] = useState<{ title: string; message: string } | null>(null);
+  const [msg, setMsg] = useState<{ title: string; message: string; celebrate?: boolean } | null>(null);
 
-  const saved = useCallback((opts?: { title?: string; message?: string }) => {
+  const saved = useCallback((opts?: { title?: string; message?: string; celebrate?: boolean }) => {
     setMsg({
+      celebrate: opts?.celebrate,
       title: opts?.title ?? "Changes saved",
       message: opts?.message ?? "Your profile is up to date.",
     });
@@ -45,7 +47,8 @@ export function AppUIProvider({
     <Ctx.Provider value={value}>
       {children}
       <Dialog open={msg !== null} onClose={() => setMsg(null)} label={msg?.title ?? "Saved"}>
-        <div role="status" className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
+        <div role="status" className="relative flex flex-col items-center px-6 pt-8 pb-6 text-center">
+          {msg?.celebrate && <Confetti />}
           <span className="flex size-16 items-center justify-center rounded-full bg-success-soft">
             <svg viewBox="0 0 24 24" className="size-9 text-success" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path className="animate-check" d="m5 12.5 4.5 4.5L19 7.5" />

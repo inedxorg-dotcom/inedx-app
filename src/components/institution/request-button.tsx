@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, Sheet, SheetBody, SheetFooter } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
+import { Confetti } from "@/components/ui/confetti";
 
 type Expert = {
   id: string;
@@ -80,7 +81,8 @@ export function RequestButton({
         />
       </Sheet>
       <Dialog open={sentId !== null} onClose={() => setSentId(null)} label="Request sent">
-        <div role="status" className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
+        <div role="status" className="relative flex flex-col items-center px-6 pt-8 pb-6 text-center">
+          {sentId !== null && <Confetti pieces={28} />}
           <span className="flex size-16 items-center justify-center rounded-full bg-success-soft">
             <svg viewBox="0 0 24 24" className="size-9 text-success" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path className="animate-check" d="m5 12.5 4.5 4.5L19 7.5" />

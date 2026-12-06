@@ -12,6 +12,7 @@ import { Tour, type TourStep } from "@/components/app/tour";
 import { DownloadIcon, InstallButton, useInstall } from "@/components/app/install";
 import { cn } from "@/lib/cn";
 import { Dialog } from "@/components/ui/dialog";
+import { Confetti } from "@/components/ui/confetti";
 import { ShareProfileButton } from "@/components/expert/share-profile";
 import {
   BookmarkIcon,
@@ -323,7 +324,8 @@ function VerifiedCelebration({
 
   return (
     <Dialog open={open} onClose={close} label="You're verified">
-      <div className="flex flex-col items-center px-6 pt-8 pb-2 text-center">
+      <div className="relative flex flex-col items-center px-6 pt-8 pb-2 text-center">
+        {open && <Confetti pieces={48} />}
         <span className="animate-pop flex size-20 items-center justify-center rounded-full bg-brand-soft">
           <VerifiedTick size={52} />
         </span>
