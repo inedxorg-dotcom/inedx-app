@@ -115,3 +115,31 @@ export const UploadIcon = ({ className }: P) => (
     <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
   </svg>
 );
+export const SearchIcon = ({ className, filled }: P) => (
+  <svg {...base(className)}>
+    <circle cx="11" cy="11" r="6.5" strokeWidth={filled ? 2.6 : 1.8} />
+    <path d="m20 20-4-4" strokeWidth={filled ? 2.6 : 1.8} />
+  </svg>
+);
+export const InboxIcon = ({ className, filled }: P) => (
+  <svg {...base(className)}>
+    <path d="M3 13.5 5.6 5.7A1 1 0 0 1 6.5 5h11a1 1 0 0 1 .9.7L21 13.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill={filled ? "currentColor" : "none"} />
+    <path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5" stroke={filled ? "white" : "currentColor"} />
+  </svg>
+);
+export const BookmarkIcon = ({ className, filled }: P) => (
+  <svg {...base(className)}>
+    <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z" fill={filled ? "currentColor" : "none"} />
+  </svg>
+);
+export const BuildingIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 8h3M8 12h3M8 16h3" />
+  </svg>
+);
+export const UsersIcon = ({ className }: P) => (
+  <svg {...base(className)}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7" />
+  </svg>
+);

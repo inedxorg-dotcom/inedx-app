@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { becomeExpert, registerInstitution, type FormState } from "./actions";
+import { becomeExpert, registerInstitution, suggestInstitution, type FormState } from "./actions";
+import { InstitutionPicker } from "@/components/institution/institution-search";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -19,23 +20,22 @@ export function ExpertStart() {
   );
 }
 
-export function InstitutionForm({ defaultName }: { defaultName?: string }) {
+export function InstitutionForm() {
   const [state, action, pending] = useActionState(registerInstitution, initial);
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
-      <Input label="Institution name" name="name" required defaultValue={defaultName} placeholder="e.g. Sri Vidya Institute of Management" />
+    <form action={action} className="flex flex-col gap-5" noValidate>
+      <InstitutionPicker name="directoryId" label="Your institution" onSuggest={suggestInstitution} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="City" name="city" required placeholder="Bengaluru" />
-        <Input label="Your designation" name="designation" required placeholder="Dean, Industry Relations" />
+        <Input label="Your designation" name="designation" required maxLength={120} placeholder="e.g. Dean, Industry Relations" />
+        <Input label="Phone (optional)" name="phone" type="tel" inputMode="tel" maxLength={20} placeholder="+91 98765 43210" hint="Shared with an expert only after they accept your request." />
       </div>
-      <Input label="Official website" name="website" placeholder="www.yourinstitution.edu.in" hint="Optional, but it speeds up verification." />
       {state.error && (
         <p role="alert" className="rounded-lg bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {state.error}
         </p>
       )}
-      <Button type="submit" size="lg" fullWidth loading={pending}>
-        Submit for verification
+      <Button type="submit" size="lg" fullWidth loading={pending} className="rounded-full!">
+        Continue
       </Button>
     </form>
   );

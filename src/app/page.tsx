@@ -32,7 +32,7 @@ const FAQ = [
   },
   {
     q: "Is it free for institutions?",
-    a: "Yes. Universities, colleges and educational institutions register free with their official email address. Our team verifies every institution before it can contact experts.",
+    a: "Yes, it's currently free. Universities, colleges and educational institutions register free with their official email address. Every institution is verified, through its official email domain or by our team, before it can contact experts.",
   },
   {
     q: "Who sets the fee for a session?",
@@ -190,10 +190,10 @@ export default async function Landing() {
               </div>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {[
-                  ["Verified both ways", "Every institution is checked by our team, and experts earn a blue tick."],
+                  ["Verified both ways", "Every institution is verified through its official email or by our team, and experts earn a blue tick."],
                   ["Search by what you need", "Topic, industry, city, language, and online or in-person delivery."],
                   ["Meet NAAC & NBA goals", "Document industry interaction, FDPs and curriculum feedback."],
-                  ["Free for institutions", "No subscription. No placement fees. No hidden charges."],
+                  ["Free for institutions", "InEdX is currently free for institutions. No hidden charges."],
                 ].map(([t, b]) => (
                   <li key={t} className="rounded-card border border-white/10 bg-white/5 p-5">
                     <p className="font-semibold">{t}</p>

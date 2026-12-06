@@ -108,9 +108,11 @@ export default async function OnboardingPage({
           ) : (
             <section className="flex flex-col gap-5 rounded-card border border-line bg-white p-6 shadow-card">
               <div className="flex flex-col gap-1.5">
-                <h2 className="text-lg font-semibold">Tell us about your institution</h2>
+                <h2 className="text-lg font-semibold">Find your institution</h2>
                 <p className="text-[15px] leading-relaxed text-muted">
-                  Our team reviews every institution by hand before it can use InEdX.
+                  Search for your university, college or institute. If it&apos;s missing, you can add it. When your
+                  official email matches your institution, you&apos;re verified straight away; otherwise our team
+                  checks it by hand. InEdX is free for institutions.
                 </p>
               </div>
               <InstitutionForm />

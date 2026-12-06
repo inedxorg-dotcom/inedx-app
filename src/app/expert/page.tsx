@@ -6,8 +6,12 @@ import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
 import { HeroCover } from "@/components/expert/profile-hero";
 import { ShareProfileButton } from "@/components/expert/share-profile";
-import { BriefcaseIcon, CheckCircle, ChevronRight, EyeIcon, LinkIcon, SparkIcon, UploadIcon } from "@/components/app/icons";
+import { InboxIcon, CheckCircle, ChevronRight, EyeIcon, LinkIcon, SparkIcon, UploadIcon } from "@/components/app/icons";
 import { cn } from "@/lib/cn";
+import { createClient } from "@/lib/supabase/server";
+import { ENGAGEMENT_TYPES, labelFor } from "@/lib/expert-constants";
+import { InstitutionMark } from "@/components/institution/institution-search";
+import type { RequestRow } from "@/components/requests/request-views";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -23,6 +27,8 @@ export default async function ExpertHome() {
   const strength = profileStrength(b);
   const todo = strength.items.filter((i) => !i.done);
   const name = displayName(profile.full_name) ?? "Your name";
+  const { data: reqs } = await (await createClient()).rpc("list_requests", { p_scope: "expert" });
+  const waiting = ((reqs ?? []) as RequestRow[]).filter((r) => r.status === "sent");
 
   return (
     <div className="mx-auto grid max-w-5xl gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">
@@ -107,17 +113,36 @@ export default async function ExpertHome() {
 
         <Card className="p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-ink">Opportunities</h2>
-            <Link href="/expert/opportunities" className="text-sm font-semibold text-brand">See all</Link>
+            <h2 className="text-base font-semibold text-ink">Requests</h2>
+            <Link href="/expert/requests" className="text-sm font-semibold text-brand">See all</Link>
           </div>
-          <div className="mt-3 flex items-center gap-3.5 rounded-xl bg-canvas p-3.5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand">
-              <BriefcaseIcon className="size-5" />
-            </span>
-            <p className="text-sm leading-relaxed text-ink-2">
-              Requests from institutions aren&apos;t open yet. We&apos;re verifying institutions first, and requests will appear here when they open.
-            </p>
-          </div>
+          {waiting.length > 0 ? (
+            <ul className="mt-3 flex flex-col gap-2">
+              {waiting.slice(0, 3).map((r) => (
+                <li key={r.id}>
+                  <Link href={`/expert/requests/${r.id}`} className="flex items-center gap-3.5 rounded-xl bg-brand-soft/50 p-3.5 hover:bg-brand-soft">
+                    <InstitutionMark name={r.other_name ?? "Institution"} src={r.other_avatar} size={40} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold text-ink">{r.other_name}</span>
+                      <span className="block truncate text-sm text-ink-2">
+                        {labelFor(ENGAGEMENT_TYPES, r.engagement_type)}: {r.topic}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-semibold text-brand">Reply</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-3 flex items-center gap-3.5 rounded-xl bg-canvas p-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand">
+                <InboxIcon className="size-5" />
+              </span>
+              <p className="text-sm leading-relaxed text-ink-2">
+                No new requests. When a verified institution invites you, it shows here and we email you.
+              </p>
+            </div>
+          )}
         </Card>
 
         {expert.is_public ? (

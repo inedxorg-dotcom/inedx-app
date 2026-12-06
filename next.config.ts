@@ -16,6 +16,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // This folder is the project root (there is another package-lock.json in the home folder).
   turbopack: { root: __dirname },
+  // Institution logos (up to 1 MB) are uploaded through a server action.
+  experimental: { serverActions: { bodySizeLimit: "2mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

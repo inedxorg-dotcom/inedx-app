@@ -24,6 +24,7 @@ import { TagInput } from "@/components/ui/tag-input";
 import { Textarea } from "@/components/ui/textarea";
 import { SheetBody, SheetFooter } from "@/components/ui/dialog";
 import { useAppUI } from "@/components/app/app-ui";
+import { InstitutionTextInput } from "@/components/institution/institution-search";
 import { EditPanel, PencilButton, PlusButton, useEdit, useEditPanel } from "@/components/expert/editable";
 
 const initial: ActionState = { error: null };
@@ -301,6 +302,7 @@ export function LinkForm({ slug, isPublic, origin }: { slug: string; isPublic: b
 type Field =
   | { name: string; label: string; kind: "text" | "month" | "year" | "url"; required?: boolean; placeholder?: string; max?: number; half?: boolean }
   | { name: string; label: string; kind: "textarea"; max: number }
+  | { name: string; label: string; kind: "institution"; required?: boolean; max: number; placeholder?: string }
   | { name: string; label: string; kind: "checkbox" }
   | { name: string; label: string; kind: "select"; options: readonly { key: string; label: string }[]; half?: boolean };
 
@@ -316,7 +318,7 @@ const SECTION_FIELDS: Record<SectionKey, Field[]> = {
     { name: "description", label: "What you did", kind: "textarea", max: 2000 },
   ],
   education: [
-    { name: "institution", label: "University / institution", kind: "text", required: true, max: 160 },
+    { name: "institution", label: "University / institution", kind: "institution", required: true, max: 160 },
     { name: "degree", label: "Degree", kind: "text", max: 120, placeholder: "B.Tech", half: true },
     { name: "field", label: "Field of study", kind: "text", max: 120, placeholder: "Computer Science", half: true },
     { name: "start_year", label: "Start year", kind: "year", half: true },
@@ -333,7 +335,7 @@ const SECTION_FIELDS: Record<SectionKey, Field[]> = {
     { name: "kind", label: "Type", kind: "select", options: HIGHLIGHT_KINDS, half: true },
     { name: "happened_on", label: "When", kind: "month", half: true },
     { name: "title", label: "Title", kind: "text", required: true, max: 200, placeholder: "e.g. Guest lecture on DevOps at RVCE" },
-    { name: "organisation", label: "Organisation", kind: "text", max: 160 },
+    { name: "organisation", label: "Institution or organisation", kind: "institution", max: 160, placeholder: "e.g. Christ University" },
     { name: "url", label: "Link", kind: "url", placeholder: "Optional" },
     { name: "description", label: "Details", kind: "textarea", max: 1000 },
   ],
@@ -491,6 +493,20 @@ function ItemForm({ section, item }: { section: SectionKey; item?: Row }) {
               return (
                 <div key={f.name} className="sm:col-span-2">
                   <Textarea label={f.label} name={f.name} defaultValue={value as string | null} maxLength={f.max} rows={5} />
+                </div>
+              );
+            }
+            if (f.kind === "institution") {
+              return (
+                <div key={f.name} className="sm:col-span-2">
+                  <InstitutionTextInput
+                    name={f.name}
+                    label={label}
+                    required={f.required}
+                    maxLength={f.max}
+                    placeholder={f.placeholder}
+                    defaultValue={v(value as string | null)}
+                  />
                 </div>
               );
             }

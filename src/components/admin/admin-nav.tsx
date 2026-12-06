@@ -7,6 +7,8 @@ import { cn } from "@/lib/cn";
 const items = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/institutions", label: "Institutions" },
+  { href: "/admin/directory", label: "Directory" },
+  { href: "/admin/requests", label: "Requests" },
   { href: "/admin/experts", label: "Experts" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/members", label: "Members" },
@@ -14,7 +16,7 @@ const items = [
   { href: "/admin/audit", label: "Audit log" },
 ];
 
-export function AdminNav({ counts }: { counts: { institutions: number; reports: number } }) {
+export function AdminNav({ counts }: { counts: { institutions: number; reports: number; directory?: number } }) {
   const pathname = usePathname();
 
   return (
@@ -22,7 +24,13 @@ export function AdminNav({ counts }: { counts: { institutions: number; reports: 
       {items.map((item) => {
         const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
         const count =
-          item.href === "/admin/institutions" ? counts.institutions : item.href === "/admin/reports" ? counts.reports : 0;
+          item.href === "/admin/institutions"
+            ? counts.institutions
+            : item.href === "/admin/reports"
+              ? counts.reports
+              : item.href === "/admin/directory"
+                ? (counts.directory ?? 0)
+                : 0;
         return (
           <Link
             key={item.href}

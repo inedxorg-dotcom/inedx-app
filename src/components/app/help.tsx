@@ -26,8 +26,16 @@ const EXPERT_FAQ: QA[] = [
     "Our team reviews expert profiles and adds the blue tick to experts we've verified. A complete profile with your real work history helps us review it.",
   ],
   [
-    "When will institutions contact me?",
-    "We're verifying institutions on InEdX now. Requests from institutions aren't open yet. When they open, they'll appear under Opportunities.",
+    "How do institutions contact me?",
+    "Verified institutions can find you on InEdX and send a request for a lecture, workshop, FDP or other session. We email you, and it shows under Requests. Your phone and email are shared only if you accept.",
+  ],
+  [
+    "What if I can't take a request?",
+    "Tap Decline and choose a reason, like the dates or the topic. You can add a short note. The institution sees your reason so they can plan.",
+  ],
+  [
+    "Who pays me, and how much?",
+    "You agree the fee directly with the institution, and they pay you directly. InEdX doesn't handle these payments.",
   ],
   [
     "Where is my payment receipt?",
@@ -47,18 +55,26 @@ const EXPERT_FAQ: QA[] = [
 
 const INSTITUTION_FAQ: QA[] = [
   [
-    "How long does verification take?",
-    "Our team checks each institution by hand. Your status updates on your dashboard as soon as it's done.",
+    "How does verification work?",
+    "If your official email matches your institution's email domain on InEdX, you're verified straight away. Otherwise our team checks it by hand and emails you when it's done.",
   ],
   [
     "Why do you need my official email?",
     "It's how we confirm you really work at the institution. Personal addresses like Gmail can't be used for institution accounts.",
   ],
   [
-    "When can I find experts?",
-    "Searching experts and sending requests aren't open yet. We're verifying institutions first. They'll appear on your dashboard when they open.",
+    "How do requests work?",
+    "Find an expert, tap Send request and describe what you need. The expert accepts, or declines with a reason. Once they accept, you can see their phone and email to agree the details.",
   ],
-  ["Is InEdX free for institutions?", "Yes. Institutions don't pay to register."],
+  [
+    "Who pays the expert?",
+    "Your institution agrees the fee with the expert and pays them directly. InEdX doesn't handle these payments.",
+  ],
+  [
+    "Can my colleagues use InEdX too?",
+    "Yes. They sign up with their official email and join your institution. Your institution's administrator approves them under Team.",
+  ],
+  ["Is InEdX free for institutions?", "Yes. InEdX is currently free for institutions."],
 ];
 
 export function HelpSheet({

@@ -25,7 +25,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <Dot /> Contact details private until both sides agree
             </li>
             <li className="flex items-center gap-3">
-              <Dot /> Opportunities matched to your skills and schedule
+              <Dot /> Requests from verified institutions, in one place
             </li>
           </ul>
         </div>

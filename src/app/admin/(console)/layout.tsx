@@ -12,9 +12,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const profile = await requireAdmin();
   const supabase = await createClient();
 
-  const [{ count: pendingInstitutions }, { count: openReports }] = await Promise.all([
+  const [{ count: pendingInstitutions }, { count: openReports }, { count: pendingDirectory }] = await Promise.all([
     supabase.from("institutions").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+    supabase.from("directory").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
   return (
@@ -28,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Admin
           </span>
         </div>
-        <AdminNav counts={{ institutions: pendingInstitutions ?? 0, reports: openReports ?? 0 }} />
+        <AdminNav counts={{ institutions: pendingInstitutions ?? 0, reports: openReports ?? 0, directory: pendingDirectory ?? 0 }} />
         <div className="mt-auto hidden flex-col gap-2 border-t border-white/10 pt-4 lg:flex">
           <p className="truncate text-xs text-white/60">{profile.email}</p>
           <form action="/auth/signout?to=admin" method="post">

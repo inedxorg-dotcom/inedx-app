@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendVerifiedEmail } from "@/lib/email";
+import { sendInstitutionVerifiedEmail } from "@/lib/notify";
 
 function str(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
@@ -33,11 +34,55 @@ export async function setStatus(form: FormData) {
 }
 
 export async function reviewInstitution(form: FormData) {
+  const institutionId = str(form, "institutionId");
+  const status = str(form, "status");
   await run(
     "admin_review_institution",
-    { p_institution: str(form, "institutionId"), p_status: str(form, "status"), p_note: str(form, "note") },
+    { p_institution: institutionId, p_status: status, p_note: str(form, "note") },
     ["/admin/institutions", "/admin"],
   );
+  if (status === "verified") after(() => sendInstitutionVerifiedEmail(institutionId));
+}
+
+const list = (v: string) =>
+  v
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+/** Edit a directory entry (name, short name, domains, Founding Partner…). Admins only (row rules). */
+export async function updateDirectory(form: FormData) {
+  const id = str(form, "id");
+  const kind = str(form, "kind");
+  const status = str(form, "status");
+  const patch = {
+    name: str(form, "name").slice(0, 200),
+    short_name: str(form, "short_name").slice(0, 40) || null,
+    aliases: list(str(form, "aliases")).slice(0, 20),
+    kind: ["university", "college", "institute"].includes(kind) ? kind : "college",
+    city: str(form, "city").slice(0, 80) || null,
+    state: str(form, "state").slice(0, 80) || null,
+    country: str(form, "country").slice(0, 60) || "India",
+    website: str(form, "website").slice(0, 300) || null,
+    domains: list(str(form, "domains").toLowerCase()).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)).slice(0, 10),
+    is_partner: str(form, "is_partner") === "on",
+    status: ["approved", "pending", "rejected"].includes(status) ? status : "approved",
+  };
+  if (patch.name.length < 2) throw new Error("Name is required.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("directory").update(patch).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/directory");
+  revalidatePath("/i/[slug]", "page");
+}
+
+export async function setDirectoryStatus(form: FormData) {
+  const status = str(form, "status");
+  if (!["approved", "rejected"].includes(status)) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("directory").update({ status }).eq("id", str(form, "id"));
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/directory");
 }
 
 export async function closeReport(form: FormData) {

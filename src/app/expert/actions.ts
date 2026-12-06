@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireExpert, type ResumeDraft } from "@/lib/expert";
 import { readResume } from "@/lib/resume-ai";
 import { reportError } from "@/lib/alerts";
+import { after } from "next/server";
+import { sendRequestReplyEmail } from "@/lib/notify";
 
 export type ActionState = { error: string | null; ok?: boolean; at?: number };
 
@@ -406,5 +408,39 @@ export async function saveAvatar(publicUrl: string): Promise<ActionState> {
   const { error } = await supabase.from("profiles").update({ avatar_url: publicUrl }).eq("id", profile.id);
   if (error) return fail(error.message);
   refresh();
+  return done();
+}
+
+// ---------------------------------------------------------------------
+// Requests from institutions
+// ---------------------------------------------------------------------
+const replySchema = z.discriminatedUnion("answer", [
+  z.object({ id: z.string().uuid(), answer: z.literal("accept"), message: z.string().trim().max(1000).optional().default("") }),
+  z.object({
+    id: z.string().uuid(),
+    answer: z.literal("decline"),
+    reason: z.enum(["dates", "topic", "fee", "location", "notice", "other"], { message: "Choose a reason for declining." }),
+    note: z.string().trim().max(500).optional().default(""),
+  }),
+]);
+
+export async function respondRequest(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = replySchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Please check your reply.");
+  const v = parsed.data;
+  if (v.answer === "decline" && v.reason === "other" && v.note.length < 5) return fail("Please write a short reason.");
+
+  await requireExpert();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("respond_request", {
+    p_id: v.id,
+    p_accept: v.answer === "accept",
+    p_message: v.answer === "accept" ? v.message : "",
+    p_reason: v.answer === "decline" ? v.reason : null,
+    p_note: v.answer === "decline" ? v.note : "",
+  });
+  if (error) return fail(error.message);
+  after(() => sendRequestReplyEmail(v.id));
+  revalidatePath("/expert", "layout");
   return done();
 }

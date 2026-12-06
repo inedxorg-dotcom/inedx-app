@@ -15,6 +15,7 @@ type Row = {
   email_domain: string;
   status: "pending" | "verified" | "rejected";
   review_note: string | null;
+  auto_verified: boolean;
   created_at: string;
   creator: { email: string; full_name: string | null } | null;
 };
@@ -29,7 +30,7 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
   const { data, error } = await supabase
     .from("institutions")
     .select(
-      "id, name, city, website, email_domain, status, review_note, created_at, creator:profiles!institutions_created_by_fkey(email, full_name)",
+      "id, name, city, website, email_domain, status, review_note, auto_verified, created_at, creator:profiles!institutions_created_by_fkey(email, full_name)",
     )
     .eq("status", status)
     .order("created_at", { ascending: status === "pending" })
@@ -92,9 +93,12 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
                     </p>
                   )}
                 </div>
-                <Badge tone={i.status === "verified" ? "success" : i.status === "rejected" ? "danger" : "warn"}>
-                  {i.status}
-                </Badge>
+                <span className="flex flex-wrap gap-1.5">
+                  {i.auto_verified && <Badge tone="brand">Verified automatically</Badge>}
+                  <Badge tone={i.status === "verified" ? "success" : i.status === "rejected" ? "danger" : "warn"}>
+                    {i.status}
+                  </Badge>
+                </span>
               </div>
 
               {i.review_note && <p className="text-sm text-ink-2">Note: {i.review_note}</p>}

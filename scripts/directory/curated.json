@@ -1,0 +1,14 @@
+[
+  { "name": "Great Lakes Institute of Management", "short_name": "Great Lakes", "aliases": ["GLIM"], "kind": "institute", "city": "Chennai", "state": "Tamil Nadu", "website": "https://www.greatlakes.edu.in" },
+  { "name": "BMS College of Engineering", "short_name": "BMSCE", "aliases": ["B.M.S. College of Engineering", "BMS"], "kind": "college", "city": "Bengaluru", "state": "Karnataka", "website": "https://bmsce.ac.in" },
+  { "name": "B V Raju Institute of Technology", "short_name": "BVRIT", "aliases": ["BVRIT Narsapur", "B.V. Raju"], "kind": "college", "city": "Narsapur", "state": "Telangana", "website": "https://bvrit.ac.in" },
+  { "name": "Jain Group of Institutions", "short_name": "JGI", "aliases": ["Jain Group", "Jain"], "kind": "institute", "city": "Bengaluru", "state": "Karnataka" },
+  { "name": "Dayananda Sagar Institutions", "short_name": "DSI", "aliases": ["Dayananda Sagar"], "kind": "institute", "city": "Bengaluru", "state": "Karnataka" },
+  { "name": "Dayananda Sagar College of Engineering", "short_name": "DSCE", "aliases": ["Dayananda Sagar"], "kind": "college", "city": "Bengaluru", "state": "Karnataka" },
+  { "name": "GEMS B School", "short_name": "GEMS", "aliases": ["Great Eastern Management School"], "kind": "institute", "city": "Bengaluru", "state": "Karnataka" },
+  { "name": "St. Francis de Sales College", "short_name": "SFS College", "aliases": ["Francis de Sales", "SFS"], "kind": "college", "city": "Bengaluru", "state": "Karnataka" },
+  { "name": "Pearl B School", "aliases": ["Pearl Business School"], "kind": "institute" },
+  { "name": "GSBM", "aliases": [], "kind": "institute" },
+  { "name": "BIMA", "aliases": [], "kind": "institute" },
+  { "name": "Cardiff University", "aliases": ["Prifysgol Caerdydd"], "kind": "university", "city": "Cardiff", "state": "Wales", "country": "United Kingdom", "website": "https://www.cardiff.ac.uk", "domains": ["cardiff.ac.uk", "cf.ac.uk"] }
+]

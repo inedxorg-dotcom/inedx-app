@@ -14,8 +14,12 @@ import { cn } from "@/lib/cn";
 import { Dialog } from "@/components/ui/dialog";
 import { ShareProfileButton } from "@/components/expert/share-profile";
 import {
-  BriefcaseIcon,
+  BookmarkIcon,
+  BuildingIcon,
   EyeIcon,
+  InboxIcon,
+  SearchIcon,
+  UsersIcon,
   HelpIcon,
   HomeIcon,
   LogoutIcon,
@@ -43,17 +47,42 @@ const EXPERT_TABS: Tab[] = [
     match: (p) => p.startsWith("/expert/profile") || p.startsWith("/expert/setup"),
   },
   {
-    href: "/expert/opportunities",
-    label: "Opportunities",
-    tour: "nav-opportunities",
-    icon: BriefcaseIcon,
-    match: (p) => p.startsWith("/expert/opportunities"),
+    href: "/expert/requests",
+    label: "Requests",
+    tour: "nav-requests",
+    icon: InboxIcon,
+    match: (p) => p.startsWith("/expert/requests"),
   },
   {
     href: "/expert/account",
     label: "Account",
     icon: MenuIcon,
     match: (p) => p.startsWith("/expert/account") || p.startsWith("/expert/receipt"),
+  },
+];
+
+const INSTITUTION_TABS: Tab[] = [
+  { href: "/institution", label: "Home", icon: HomeIcon, match: (p) => p === "/institution" },
+  {
+    href: "/institution/experts",
+    label: "Find experts",
+    tour: "nav-experts",
+    icon: SearchIcon,
+    match: (p) => p.startsWith("/institution/experts"),
+  },
+  {
+    href: "/institution/requests",
+    label: "Requests",
+    tour: "nav-requests",
+    icon: InboxIcon,
+    match: (p) => p.startsWith("/institution/requests"),
+  },
+  {
+    href: "/institution/saved",
+    label: "Saved",
+    tour: "nav-saved",
+    icon: BookmarkIcon,
+    match: (p) => p.startsWith("/institution/saved"),
   },
 ];
 
@@ -69,6 +98,7 @@ export function AppShell({
   slug = null,
   isPublic = false,
   paid = true,
+  badges = {},
   children,
 }: {
   variant: Variant;
@@ -80,17 +110,21 @@ export function AppShell({
   verified?: boolean;
   slug?: string | null;
   isPublic?: boolean;
+  /** Expert: membership paid. Institution: verified and approved (may search and send requests). */
   paid?: boolean;
+  /** Small counts on tabs, keyed by tab link, e.g. { "/expert/requests": 2 }. */
+  badges?: Record<string, number>;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const tabs = variant === "expert" && paid ? EXPERT_TABS : [];
+  const tabs = !paid ? [] : variant === "expert" ? EXPERT_TABS : INSTITUTION_TABS;
   const home = variant === "expert" ? (paid ? "/expert" : "/expert/activate") : "/institution";
   const publicHref = variant === "expert" && isPublic && slug ? `/e/${slug}` : null;
 
   const [helpOpen, setHelpOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
-  const tourKey = `inedx-tour-v1:${userId}`;
+  // Institutions get a fresh tour once verified (the screens change).
+  const tourKey = variant === "expert" ? `inedx-tour-v1:${userId}` : `inedx-tour-inst-${paid ? "active" : "pending"}:${userId}`;
 
   const startTour = useCallback(() => setTourOpen(true), []);
   const openHelp = useCallback(() => setHelpOpen(true), []);
@@ -105,7 +139,7 @@ export function AppShell({
 
   // First visit to the home screen: show the tour once.
   useEffect(() => {
-    if (!paid || pathname !== home) return;
+    if ((variant === "expert" && !paid) || pathname !== home) return;
     let seen = "done";
     try {
       seen = localStorage.getItem(tourKey) ?? "";
@@ -115,7 +149,7 @@ export function AppShell({
     if (seen) return;
     const t = setTimeout(() => setTourOpen(true), 600);
     return () => clearTimeout(t);
-  }, [paid, pathname, home, tourKey]);
+  }, [variant, paid, pathname, home, tourKey]);
 
   const first = displayName.split(/\s+/)[0];
   const steps: TourStep[] =
@@ -125,14 +159,23 @@ export function AppShell({
           { target: "nav-profile", title: "Your profile", body: "This is what institutions will see. Tap the pencil on any section to edit it." },
           { target: "home-next", title: "What to do next", body: "We list what's still missing from your profile, so you always know the next step." },
           {
-            target: "nav-opportunities",
-            title: "Opportunities",
-            body: "Requests from institutions will show here once they open. We're verifying institutions now.",
+            target: "nav-requests",
+            title: "Requests",
+            body: "When a verified institution invites you for a lecture, workshop or FDP, it shows here. Accept or decline with one tap.",
           },
           { target: "help", title: "Help, any time", body: "Answers to common questions, our contact details, and this tour again." },
           { target: "me", title: "Your account", body: "Your public profile, payment receipt and sign out are all here." },
         ]
-      : [
+      : paid
+        ? [
+            { title: `Welcome to InEdX, ${first}`, body: "Here's a quick look around. It takes less than a minute." },
+            { target: "nav-experts", title: "Find experts", body: "Search verified industry experts by topic, skill, city and format." },
+            { target: "nav-saved", title: "Saved lists", body: "Save experts into lists your whole team can see, like \"FDP 2027\"." },
+            { target: "nav-requests", title: "Requests", body: "Send a request in a few taps. Contact details are shared once the expert accepts." },
+            { target: "help", title: "Help, any time", body: "Answers to common questions, our contact details, and this tour again." },
+            { target: "me", title: "Your account", body: "Your institution page, team and sign out are here." },
+          ]
+        : [
           { title: `Welcome to InEdX, ${first}`, body: "Here's a quick look around. It takes less than a minute." },
           { target: "inst-status", title: "Your verification", body: "Our team checks every institution. Your status shows here." },
           { target: "help", title: "Help, any time", body: "Answers to common questions, our contact details, and this tour again." },
@@ -151,8 +194,8 @@ export function AppShell({
 
             {tabs.length > 0 && (
               <nav aria-label="Main" className="hidden h-full items-stretch lg:flex">
-                {tabs.slice(0, 3).map((t) => (
-                  <TopTab key={t.href} tab={t} active={t.match(pathname)} />
+                {(variant === "expert" ? tabs.slice(0, 3) : tabs).map((t) => (
+                  <TopTab key={t.href} tab={t} active={t.match(pathname)} count={badges[t.href] ?? 0} />
                 ))}
               </nav>
             )}
@@ -217,7 +260,10 @@ export function AppShell({
                       )}
                     >
                       {active && <span className="absolute top-0 h-[3px] w-12 rounded-b-full bg-ink" />}
-                      <Icon className="size-6" filled={active} />
+                      <span className="relative">
+                        <Icon className="size-6" filled={active} />
+                        <CountDot count={badges[t.href] ?? 0} />
+                      </span>
                       <span className={cn(active && "font-semibold")}>{t.label}</span>
                     </Link>
                   </li>
@@ -306,7 +352,19 @@ function VerifiedCelebration({
   );
 }
 
-function TopTab({ tab, active }: { tab: Tab; active: boolean }) {
+/** Red count bubble on a tab icon (new requests). */
+function CountDot({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="absolute -top-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#CC1016] px-1 text-[11px] leading-none font-semibold text-white ring-2 ring-white">
+      <span className="sr-only">, </span>
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> new</span>
+    </span>
+  );
+}
+
+function TopTab({ tab, active, count = 0 }: { tab: Tab; active: boolean; count?: number }) {
   const Icon = tab.icon;
   return (
     <Link
@@ -318,7 +376,10 @@ function TopTab({ tab, active }: { tab: Tab; active: boolean }) {
         active ? "text-ink" : "text-subtle hover:text-ink",
       )}
     >
-      <Icon className="size-6" filled={active} />
+      <span className="relative">
+        <Icon className="size-6" filled={active} />
+        <CountDot count={count} />
+      </span>
       {tab.label}
       {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-ink" />}
     </Link>
@@ -426,6 +487,18 @@ function MeMenu({
                   Account and settings
                 </MenuLink>
               </>
+            )}
+            {!expert && paid && (
+              <>
+                <MenuLink href="/institution/profile" icon={<BuildingIcon className="size-5" />}>
+                  Institution page
+                </MenuLink>
+              </>
+            )}
+            {!expert && (
+              <MenuLink href="/institution/team" icon={<UsersIcon className="size-5" />}>
+                Team
+              </MenuLink>
             )}
             {(paid || !expert) && (
               <MenuLink href={expert ? "/expert/invite" : "/institution/invite"} icon={<InviteIcon />}>

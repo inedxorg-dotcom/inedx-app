@@ -2,11 +2,25 @@ import type { Metadata } from "next";
 import { requireExpert } from "@/lib/expert";
 import { displayName } from "@/lib/names";
 import { AppShell } from "@/components/app/app-shell";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ExpertLayout({ children }: { children: React.ReactNode }) {
   const { profile, expert } = await requireExpert(true);
+  const paid = expert.membership_status === "active";
+
+  // New requests waiting for a reply: shown as a count on the Requests tab.
+  let waiting = 0;
+  if (paid) {
+    const supabase = await createClient();
+    const { count } = await supabase
+      .from("engagement_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("expert_id", profile.id)
+      .eq("status", "sent");
+    waiting = count ?? 0;
+  }
 
   return (
     <AppShell
@@ -17,7 +31,8 @@ export default async function ExpertLayout({ children }: { children: React.React
       verified={profile.is_verified}
       slug={expert.slug}
       isPublic={expert.is_public}
-      paid={expert.membership_status === "active"}
+      paid={paid}
+      badges={{ "/expert/requests": waiting }}
     >
       {children}
     </AppShell>
