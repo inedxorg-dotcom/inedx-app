@@ -139,15 +139,18 @@ export function InstitutionPicker({
   name,
   label = "Your institution",
   onSuggest,
+  initial = null,
 }: {
   name: string;
   label?: string;
+  /** Pre-filled choice, e.g. matched from the person's email domain. */
+  initial?: DirectoryHit | null;
   /** Adds a missing institution; returns the new entry. */
   onSuggest: (input: { name: string; city: string; state: string; website: string; kind: string }) => Promise<{ error: string | null; hit?: DirectoryHit }>;
 }) {
   const id = useId();
   const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<DirectoryHit | null>(null);
+  const [picked, setPicked] = useState<DirectoryHit | null>(initial);
   const [adding, setAdding] = useState(false);
   const { hits, loading } = useDirectorySearch(query);
   const items: (DirectoryHit | typeof ADD)[] = query.trim().length >= 2 && !loading ? [...hits, ADD] : hits;
