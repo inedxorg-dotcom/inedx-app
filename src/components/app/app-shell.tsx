@@ -9,6 +9,7 @@ import { VerifiedTick } from "@/components/ui/badge";
 import { AppUIProvider } from "@/components/app/app-ui";
 import { HelpSheet } from "@/components/app/help";
 import { Tour, type TourStep } from "@/components/app/tour";
+import { DownloadIcon, InstallButton, useInstall } from "@/components/app/install";
 import { cn } from "@/lib/cn";
 import {
   BriefcaseIcon,
@@ -154,6 +155,8 @@ export function AppShell({
               </nav>
             )}
 
+            <InstallButton iconOnly label="Install the InEdX app" />
+
             {/* Help: icon on phones, icon + label on desktop */}
             <button
               type="button"
@@ -269,6 +272,7 @@ function MeMenu({
   onHelp: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const install = useInstall();
   const wrap = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
@@ -349,6 +353,25 @@ function MeMenu({
                 </MenuLink>
               </>
             )}
+            {(paid || !expert) && (
+              <MenuLink href={expert ? "/expert/invite" : "/institution/invite"} icon={<InviteIcon />}>
+                Invite people
+              </MenuLink>
+            )}
+            {install.available && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  install.open();
+                }}
+                className="flex w-full items-center gap-3.5 px-5 py-3 text-left text-[15px] font-medium text-ink-2 hover:bg-canvas"
+              >
+                <DownloadIcon className="size-5 text-subtle" />
+                Install the app
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
@@ -378,6 +401,15 @@ function MeMenu({
         </div>
       )}
     </div>
+  );
+}
+
+function InviteIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6" />
+    </svg>
   );
 }
 

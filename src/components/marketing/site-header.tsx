@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
+import { InstallButton } from "@/components/app/install";
 
 const NAV = [
   { href: "/#experts", label: "For experts" },
@@ -54,6 +55,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <InstallButton className="mr-1" />
           {signedIn ? (
             <Link href="/home" className="h-10 rounded-lg bg-brand px-4 text-[15px] font-semibold leading-10 text-white hover:bg-brand-hover">
               Go to your account
@@ -70,18 +72,21 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
           )}
         </div>
 
+        <div className="-mr-2 flex items-center gap-1 lg:hidden">
+        <InstallButton iconOnly label="Get the app" />
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="-mr-2 flex size-11 items-center justify-center rounded-lg text-ink hover:bg-canvas lg:hidden"
+          className="flex size-11 items-center justify-center rounded-lg text-ink hover:bg-canvas"
         >
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
+        </div>
       </div>
 
       {open && (
@@ -99,6 +104,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
             ))}
           </nav>
           <div className="mt-auto flex flex-col gap-3 pt-8">
+            <InstallButton label="Get the InEdX app" className="h-12 justify-center rounded-lg text-base" />
             {signedIn ? (
               <Link href="/home" className="h-12 rounded-lg bg-brand text-center text-base font-semibold leading-[48px] text-white">
                 Go to your account

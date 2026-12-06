@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppUI } from "@/components/app/app-ui";
+import { DownloadIcon, useInstall } from "@/components/app/install";
 import { ChevronRight, HelpIcon, SparkIcon } from "@/components/app/icons";
 
 /** Account-page rows that open Help or replay the tour. */
@@ -11,6 +12,17 @@ export function HelpAndTourRows() {
       <ActionRow icon={<HelpIcon />} label="Help and FAQs" onClick={ui.openHelp} />
       <ActionRow icon={<SparkIcon />} label="Take the quick tour" onClick={ui.startTour} />
     </>
+  );
+}
+
+/** "Install the app" row; hidden when already installed. */
+export function InstallRow() {
+  const install = useInstall();
+  if (!install.available) return null;
+  return (
+    <ul className="overflow-hidden rounded-2xl border border-line bg-white">
+      <ActionRow icon={<DownloadIcon />} label="Install the InEdX app" onClick={install.open} />
+    </ul>
   );
 }
 

@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
 import { SetPasswordForm } from "@/components/app/set-password-form";
-import { HelpAndTourRows } from "@/components/app/app-actions";
+import { HelpAndTourRows, InstallRow } from "@/components/app/app-actions";
 import {
   ChevronRight,
   DocIcon,
@@ -17,6 +17,7 @@ import {
   PencilIcon,
   ReceiptIcon,
   ShieldIcon,
+  ShareIcon,
 } from "@/components/app/icons";
 
 export const metadata: Metadata = { title: "Account" };
@@ -46,7 +47,10 @@ export default async function AccountPage() {
         <Row href="/expert/profile" icon={<PencilIcon />} label="Edit profile" />
         {expert.is_public && <Row href={`/e/${expert.slug}`} external icon={<EyeIcon />} label="View public profile" />}
         <Row href="/expert/profile#link" icon={<LinkIcon />} label="Profile link and visibility" hint={expert.is_public ? "Public" : "Hidden"} />
+        <Row href="/expert/invite" icon={<ShareIcon />} label="Invite people" />
       </Group>
+
+      <InstallRow />
 
       {profile.is_admin && (
         <section className="rounded-2xl border border-brand/25 bg-white p-4 sm:p-5">

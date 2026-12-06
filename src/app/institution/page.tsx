@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { SITE } from "@/lib/site";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -84,7 +85,20 @@ export default async function InstitutionHome() {
           </p>
         </section>
       )}
+      <InviteCard />
     </div>
+  );
+}
+
+function InviteCard() {
+  return (
+    <Link href="/institution/invite" className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 hover:bg-canvas/60 sm:p-5">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-ink">Invite people to InEdX</span>
+        <span className="block text-sm text-muted">Share your link with other institutions and industry experts.</span>
+      </span>
+      <span className="shrink-0 text-sm font-semibold text-brand">Invite</span>
+    </Link>
   );
 }
 

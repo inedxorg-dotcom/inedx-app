@@ -153,6 +153,20 @@ export default async function ExpertHome() {
           </Link>
         )}
 
+        <Link href="/expert/invite" className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 hover:bg-canvas/60 sm:p-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6" />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-ink">Invite people to InEdX</span>
+            <span className="block text-sm text-muted">Share your link on WhatsApp, email, LinkedIn and more.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-subtle" />
+        </Link>
+
         <Card className="p-4 sm:p-5">
           <h2 className="text-base font-semibold text-ink">Tips for a strong profile</h2>
           <ul className="mt-3 flex flex-col gap-3.5">

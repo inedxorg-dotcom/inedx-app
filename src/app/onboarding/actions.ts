@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { claimReferral } from "@/lib/referrals";
 
 export type FormState = { error: string | null };
 
@@ -10,6 +11,7 @@ export async function becomeExpert(): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("become_expert");
   if (error) return { error: error.message };
+  await claimReferral(await currentUserId(supabase));
   redirect("/expert");
 }
 
@@ -42,5 +44,11 @@ export async function registerInstitution(_prev: FormState, formData: FormData):
   });
   if (error) return { error: error.message };
 
+  await claimReferral(await currentUserId(supabase));
   redirect("/institution");
+}
+
+async function currentUserId(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data } = await supabase.auth.getClaims();
+  return String(data?.claims?.sub ?? "");
 }
