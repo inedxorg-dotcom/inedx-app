@@ -16,6 +16,13 @@ export default function AdminLoginPage() {
           </div>
         </div>
         <AdminLoginForm />
+        <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">
+          <span className="font-semibold text-ink-2">First time?</span> Sign in at{" "}
+          <a href={`${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? ""}/login`} className="font-medium text-brand underline">
+            the InEdX sign-in page
+          </a>{" "}
+          with your admin email, set your admin password there, then come back here.
+        </p>
       </div>
     </main>
   );

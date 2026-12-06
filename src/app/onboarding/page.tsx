@@ -6,6 +6,7 @@ import { isPersonalEmail } from "@/lib/email-domains";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 import { ExpertStart, InstitutionForm } from "./forms";
+import { SetPasswordForm } from "@/components/app/set-password-form";
 
 export const metadata: Metadata = { title: "Set up your account", robots: { index: false } };
 
@@ -35,6 +36,26 @@ export default async function OnboardingPage({
       </header>
 
       <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-12">
+        {profile.is_admin && (
+          <section className="flex flex-col gap-4 rounded-card border border-brand/25 bg-white p-6 shadow-card">
+            <div className="flex flex-col gap-1.5">
+              <h2 className="text-lg font-semibold">Admin console</h2>
+              <p className="text-[15px] leading-relaxed text-muted">
+                This is an admin account. Set a password for the admin console here. You don&apos;t need to choose
+                expert or institution below. After signing in to the console, you&apos;ll add a 6-digit code from an
+                authenticator app.
+              </p>
+            </div>
+            <SetPasswordForm />
+            <Link
+              href="/admin"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-brand text-[15px] font-semibold text-brand hover:bg-brand-soft"
+            >
+              Open admin console
+            </Link>
+          </section>
+        )}
+
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-muted">Signed in as {profile.email}</p>
           <h1 className="text-[28px] font-bold tracking-tight">How will you use InEdX?</h1>
