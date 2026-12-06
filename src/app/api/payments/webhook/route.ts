@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendWelcomeEmail } from "@/lib/email";
 
 /**
  * Razorpay → InEdX. A safety net: if the expert closes the tab right after paying,
@@ -43,5 +44,6 @@ export async function POST(request: Request) {
     console.error("payments/webhook", error);
     return NextResponse.json({ error: "Activation failed" }, { status: 500 });
   }
+  after(() => sendWelcomeEmail(orderId));
   return NextResponse.json({ ok: true });
 }

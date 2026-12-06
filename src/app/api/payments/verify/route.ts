@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { verifyCheckoutSignature } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendWelcomeEmail } from "@/lib/email";
 
 const bodySchema = z.object({
   orderId: z.string().min(1).max(64),
@@ -43,5 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Payment received, but activation failed. Contact support." }, { status: 500 });
   }
 
+  // Welcome email after the response, so checkout stays fast. Sent at most once per order.
+  after(() => sendWelcomeEmail(orderId));
   return NextResponse.json({ ok: true, receipt });
 }

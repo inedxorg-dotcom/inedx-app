@@ -6,6 +6,10 @@ const session = vi.hoisted(() => ({ current: { user: null as null | { id: string
 const db = vi.hoisted(() => ({ paymentOwner: null as null | string, rpcError: null as null | object, rpcCalls: [] as unknown[] }));
 
 vi.mock("@/lib/auth", () => ({ getSession: async () => session.current }));
+// Welcome email: record which orders it was sent for; run `after` work straight away.
+const mail = vi.hoisted(() => ({ sentFor: [] as string[] }));
+vi.mock("@/lib/email", () => ({ sendWelcomeEmail: async (orderId: string) => void mail.sentFor.push(orderId) }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (fn: () => unknown) => void fn() }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: () => ({
@@ -38,6 +42,7 @@ beforeEach(() => {
   db.paymentOwner = "user-1";
   db.rpcError = null;
   db.rpcCalls = [];
+  mail.sentFor = [];
 });
 
 describe("POST /api/payments/order", () => {
@@ -81,11 +86,13 @@ describe("POST /api/payments/verify", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ ok: true, receipt: "INX-2026-000001" });
     expect(db.rpcCalls).toEqual([{ p_order_id: "order_1", p_payment_id: "pay_1", p_raw: { source: "checkout" } }]);
+    expect(mail.sentFor).toEqual(["order_1"]);
   });
   it("reports a clear error if activation fails", async () => {
     db.rpcError = { message: "boom" };
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await verify(json(good))).status).toBe(500);
+    expect(mail.sentFor).toEqual([]); // no welcome email if activation failed
   });
 });
 
@@ -116,5 +123,6 @@ describe("POST /api/payments/webhook", () => {
     const res = await webhook(hook(paid, sign(paid, "hook-secret")));
     expect(res.status).toBe(200);
     expect(db.rpcCalls).toEqual([{ p_order_id: "order_1", p_payment_id: "pay_1", p_raw: { source: "webhook" } }]);
+    expect(mail.sentFor).toEqual(["order_1"]);
   });
 });
