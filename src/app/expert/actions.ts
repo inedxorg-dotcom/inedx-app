@@ -411,6 +411,18 @@ export async function saveAvatar(publicUrl: string): Promise<ActionState> {
   return done();
 }
 
+/** Sets or removes the cover photo. Only the expert's own uploaded pictures are accepted. */
+export async function saveCover(publicUrl: string | null): Promise<ActionState> {
+  const { profile } = await requireExpert();
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/${profile.id}/cover-`;
+  if (publicUrl !== null && (!publicUrl.startsWith(base) || publicUrl.length > 500)) return fail("Invalid picture.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("expert_profiles").update({ cover_url: publicUrl }).eq("profile_id", profile.id);
+  if (error) return fail(error.message);
+  refresh();
+  return done();
+}
+
 // ---------------------------------------------------------------------
 // Requests from institutions
 // ---------------------------------------------------------------------

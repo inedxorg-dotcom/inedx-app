@@ -51,8 +51,16 @@ export function ProfileHero({
   );
 }
 
-/** Navy cover band with brand glow and a subtle dot pattern. */
-export function HeroCover({ className }: { className?: string }) {
+/** The expert's own cover photo, or the navy InEdX band with brand glow and a subtle dot pattern. */
+export function HeroCover({ className, src }: { className?: string; src?: string | null }) {
+  if (src) {
+    return (
+      <div className={cn("relative overflow-hidden bg-navy", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      </div>
+    );
+  }
   return (
     <div className={cn("relative overflow-hidden bg-navy", className)}>
       <div className="absolute inset-0 bg-[radial-gradient(120%_140%_at_100%_0%,#203fbe_0%,transparent_55%)]" />

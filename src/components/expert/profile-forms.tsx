@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   deleteItem,
   saveAvatar,
+  saveCover,
   saveBasics,
   saveItem,
   saveLink,
@@ -26,6 +27,7 @@ import { SheetBody, SheetFooter } from "@/components/ui/dialog";
 import { useAppUI } from "@/components/app/app-ui";
 import { InstitutionTextInput } from "@/components/institution/institution-search";
 import { EditPanel, PencilButton, PlusButton, useEdit, useEditPanel } from "@/components/expert/editable";
+import { HeroCover } from "@/components/expert/profile-hero";
 
 const initial: ActionState = { error: null };
 const v = (x: string | number | null | undefined) => (x == null ? "" : String(x));
@@ -107,6 +109,132 @@ export function PhotoUpload({
         )}
         <Button type="button" loading={busy} onClick={() => inputRef.current?.click()} className="rounded-full!">
           {busy ? "Uploading…" : avatarUrl ? "Choose a new photo" : "Upload photo"}
+        </Button>
+      </SheetFooter>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------
+// Cover photo
+// ---------------------------------------------------------------------
+
+/** Crops a picture to a 4:1 banner (centre) and shrinks it to 1600 × 400 JPEG, in the browser. */
+async function toBanner(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error("unreadable"));
+      i.src = url;
+    });
+    const W = 1600;
+    const H = 400;
+    const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const sw = W / scale;
+    const sh = H / scale;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, W, H);
+    return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", 0.86));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function CoverUpload({ userId, coverUrl }: { userId: string; coverUrl: string | null }) {
+  const supabase = useMemo(() => createClient(), []);
+  const router = useRouter();
+  const edit = useEdit();
+  const ui = useAppUI();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState<"upload" | "remove" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const finish = (msg: { title: string; message: string }) => {
+    router.refresh();
+    if (edit) edit.done(msg);
+    else ui.saved(msg);
+  };
+
+  async function upload(file: File) {
+    setError(null);
+    if (!file.type.startsWith("image/")) return setError("Choose a picture (JPG, PNG or WebP).");
+    if (file.size > 20 * 1024 * 1024) return setError("That picture is too large. Choose one under 20 MB.");
+    setBusy("upload");
+    let blob: Blob;
+    try {
+      blob = await toBanner(file);
+    } catch {
+      setBusy(null);
+      return setError("We couldn't read that picture. Try a JPG or PNG.");
+    }
+    const path = `${userId}/cover-${Date.now()}.jpg`;
+    const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
+    if (upErr) {
+      setBusy(null);
+      return setError("Upload failed. Check your connection and try again.");
+    }
+    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+    const res = await saveCover(data.publicUrl);
+    setBusy(null);
+    if (res.error) return setError(res.error);
+    finish({ title: "Cover updated", message: "Your new cover is on your profile." });
+  }
+
+  async function remove() {
+    setError(null);
+    setBusy("remove");
+    const res = await saveCover(null);
+    setBusy(null);
+    if (res.error) return setError(res.error);
+    finish({ title: "Cover removed", message: "Your profile shows the InEdX banner again." });
+  }
+
+  return (
+    <>
+      <SheetBody className="py-6">
+        <div className="overflow-hidden rounded-xl">
+          <HeroCover src={coverUrl} className="aspect-[4/1] w-full" />
+        </div>
+        <p className="text-[15px] text-muted">
+          A wide picture works best: you speaking at an event, your workplace, or a city skyline. We crop it to fit.
+        </p>
+        {error && (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) upload(f);
+            e.target.value = "";
+          }}
+        />
+      </SheetBody>
+      <SheetFooter>
+        {coverUrl ? (
+          <Button type="button" variant="ghost" loading={busy === "remove"} disabled={busy !== null} onClick={remove} className="rounded-full!">
+            Remove
+          </Button>
+        ) : (
+          edit && (
+            <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full!">
+              Cancel
+            </Button>
+          )
+        )}
+        <Button type="button" loading={busy === "upload"} disabled={busy !== null} onClick={() => inputRef.current?.click()} className="rounded-full!">
+          {busy === "upload" ? "Uploading…" : coverUrl ? "Choose a new cover" : "Upload cover"}
         </Button>
       </SheetFooter>
     </>

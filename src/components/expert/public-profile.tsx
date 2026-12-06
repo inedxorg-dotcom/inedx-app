@@ -15,6 +15,7 @@ export type PublicExpert = {
   slug: string;
   full_name: string | null;
   avatar_url: string | null;
+  cover_url?: string | null;
   is_verified: boolean;
   headline: string | null;
   about: string | null;
@@ -57,7 +58,7 @@ export function ExpertProfileMain({ e, actions }: { e: PublicExpert; actions?: R
   return (
     <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
       <section className="surface overflow-hidden">
-        <HeroCover className="h-28 sm:h-40" />
+        <HeroCover src={e.cover_url} className="h-28 sm:h-40" />
         <div className="flex flex-col px-5 pb-6 sm:px-7">
           <div className="relative z-10 -mt-14 w-fit rounded-full sm:-mt-[72px]">
             <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={120} className="ring-[5px] ring-white sm:hidden" />

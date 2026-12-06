@@ -47,7 +47,7 @@ export default async function ExpertHome() {
       {/* desktop only: compact identity card, like LinkedIn's left rail */}
       <aside className="hidden lg:block">
         <div className="surface sticky top-24 overflow-hidden">
-          <HeroCover className="h-14" />
+          <HeroCover src={expert.cover_url} className="h-14" />
           <Link href="/expert/profile" className="block px-4 pb-4 hover:bg-canvas/60">
             <div className="relative z-10 -mt-7 w-fit rounded-full">
               <Avatar name={profile.full_name} email={profile.email} src={profile.avatar_url} size={56} className="ring-[3px] ring-white" />

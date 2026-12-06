@@ -12,6 +12,7 @@ export type ExpertProfile = {
   membership_paid_at: string | null;
   profile_setup_done: boolean;
   headline: string | null;
+  cover_url: string | null;
   about: string | null;
   current_title: string | null;
   current_company: string | null;

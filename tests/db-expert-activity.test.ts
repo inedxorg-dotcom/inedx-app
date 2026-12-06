@@ -62,6 +62,11 @@ beforeAll(async () => {
   const b: any = (await as("authenticated", U(4), "select public.expert_activity() a"))[0].a;
   ok(b.views_7d === 0 && b.searches_7d === 1, "each expert sees only their own activity");
   ok((await as("authenticated", U(1), "select public.expert_activity() a"))[0].a === null, "non-experts get nothing");
+
+  void ("Cover photo (0007)");
+  await db.exec("update public.expert_profiles set is_public = true, cover_url = 'https://x/cover.jpg' where slug = 'priya'");
+  ok((await as("anon", null, "select public.get_public_expert('priya') e"))[0].e.cover_url === "https://x/cover.jpg", "public profile includes the cover");
+  ok((await err("authenticated", U(3), "update public.expert_profiles set cover_url = null where profile_id = $1", [U(3)])) === null, "expert can change their own cover");
 }, 60_000);
 
 describe("expert activity", () => {

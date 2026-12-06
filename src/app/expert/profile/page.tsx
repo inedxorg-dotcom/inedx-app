@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { DELIVERY_MODES, ENGAGEMENT_TYPES, labelFor, loadExpertBundle, profileStrength } from "@/lib/expert";
-import { BasicsForm, ItemSection, LinkForm, PhotoUpload, SkillsForm, TeachingForm } from "@/components/expert/profile-forms";
+import { BasicsForm, CoverUpload, ItemSection, LinkForm, PhotoUpload, SkillsForm, TeachingForm } from "@/components/expert/profile-forms";
 import { EditableCard, EditTrigger } from "@/components/expert/editable";
 import { StrengthMeter } from "@/components/expert/strength-meter";
 import { HeroCover } from "@/components/expert/profile-hero";
@@ -67,7 +67,21 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
 
         {/* ---------- intro ---------- */}
         <section id="intro" className="relative overflow-hidden surface">
-          <HeroCover className="h-24 sm:h-32" />
+          <HeroCover src={e.cover_url} className="h-24 sm:h-32" />
+          <div className="absolute top-2.5 right-2.5 z-10 sm:top-3 sm:right-3">
+            <EditTrigger
+              anchor="cover"
+              title="Cover photo"
+              label={e.cover_url ? "Change cover photo" : "Add cover photo"}
+              editor={<CoverUpload userId={profile.id} coverUrl={e.cover_url ?? null} />}
+              className="flex size-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm backdrop-blur hover:bg-white"
+            >
+              <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </EditTrigger>
+          </div>
           <div className="absolute top-[6.5rem] right-2 sm:top-[8.5rem] sm:right-4">
             <EditTrigger anchor="basics" title="Edit intro" editor={basics} label="Edit intro" className="flex size-10 items-center justify-center rounded-full text-ink-2 hover:bg-canvas active:bg-line">
               <PencilIcon className="size-[22px]" />
