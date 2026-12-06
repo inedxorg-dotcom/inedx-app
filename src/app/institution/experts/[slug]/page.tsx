@@ -60,7 +60,7 @@ export default async function InstitutionExpertView({ params }: { params: Promis
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6">
         <ExpertProfileMain e={e} />
         <aside className="flex flex-col gap-5">
-          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-24">
+          <section className="surface flex flex-col gap-4 p-5 lg:sticky lg:top-24">
             <h2 className="text-base font-semibold">Work with {first}</h2>
             <ExpertWorkDetails e={e} />
             <div className="hidden flex-col gap-2 lg:flex">
@@ -71,7 +71,7 @@ export default async function InstitutionExpertView({ params }: { params: Promis
           </section>
 
           {history.length > 0 && (
-            <section className="rounded-2xl border border-line bg-white p-5">
+            <section className="surface p-5">
               <h2 className="text-base font-semibold">Your team&apos;s requests</h2>
               <ul className="mt-3 flex flex-col divide-y divide-line">
                 {history.map((h) => (

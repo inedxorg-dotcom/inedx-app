@@ -16,13 +16,13 @@ export const metadata: Metadata = { title: "Home" };
 export default async function InstitutionHome() {
   const ctx = await getInstitution();
   if (!ctx) {
-    return <p className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-5 text-muted">We couldn&apos;t load your institution. Please refresh the page.</p>;
+    return <p className="mx-auto max-w-2xl surface p-5 text-muted">We couldn&apos;t load your institution. Please refresh the page.</p>;
   }
   const { institution: inst, membership, directory: d, profile } = ctx;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 sm:gap-5">
-      <section className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <section className="flex items-center gap-4 surface p-5 sm:p-6">
         <InstitutionMark name={inst.name} src={d?.logo_url} size={60} />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted">
@@ -39,7 +39,7 @@ export default async function InstitutionHome() {
       </section>
 
       {inst.status === "pending" && (
-        <section data-tour="inst-status" className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <section data-tour="inst-status" className="surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold">We&apos;re reviewing your institution</h2>
           <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">
             Our team checks every institution by hand. We&apos;ll email you as soon as you&apos;re verified, and then you can
@@ -54,7 +54,7 @@ export default async function InstitutionHome() {
       )}
 
       {inst.status === "verified" && !membership.approved && (
-        <section data-tour="inst-status" className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <section data-tour="inst-status" className="surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold">Waiting for your administrator</h2>
           <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted">
             {inst.name} is already on InEdX. We&apos;ve asked your institution&apos;s administrator to approve you. Once
@@ -96,7 +96,7 @@ async function Dashboard({ ctx, name }: { ctx: NonNullable<Awaited<ReturnType<ty
 
   return (
     <>
-      <section data-tour="home-search" className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <section data-tour="home-search" className="surface p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-ink">{name ? `Hi ${name}, who are you looking for?` : "Who are you looking for?"}</h2>
         <form action="/institution/experts" role="search" className="mt-3 flex gap-2">
           <label className="relative min-w-0 flex-1">
@@ -156,7 +156,7 @@ async function Dashboard({ ctx, name }: { ctx: NonNullable<Awaited<ReturnType<ty
 
 function Stat({ href, value, label }: { href: string; value: number; label: string }) {
   return (
-    <Link href={href} className="flex flex-col gap-0.5 rounded-2xl border border-line bg-white p-4 hover:bg-canvas/60">
+    <Link href={href} className="flex flex-col gap-0.5 surface p-4 hover:bg-canvas/60">
       <span className="text-2xl font-bold tabular-nums text-ink">{value}</span>
       <span className="text-[13px] leading-tight text-muted">{label}</span>
     </Link>
@@ -165,7 +165,7 @@ function Stat({ href, value, label }: { href: string; value: number; label: stri
 
 function Row({ href, icon, title, body, tone }: { href: string; icon: React.ReactNode; title: string; body: string; tone?: "warn" }) {
   return (
-    <Link href={href} className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 hover:bg-canvas/60 sm:p-5">
+    <Link href={href} className="flex items-center gap-3.5 surface p-4 hover:bg-canvas/60 sm:p-5">
       <span className={tone === "warn" ? "flex size-10 shrink-0 items-center justify-center rounded-full bg-warn-soft text-warn" : "flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"}>
         {icon}
       </span>
@@ -180,7 +180,7 @@ function Row({ href, icon, title, body, tone }: { href: string; icon: React.Reac
 
 function InviteCard() {
   return (
-    <Link href="/institution/invite" className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 hover:bg-canvas/60 sm:p-5">
+    <Link href="/institution/invite" className="flex items-center gap-3.5 surface p-4 hover:bg-canvas/60 sm:p-5">
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-ink">Invite people to InEdX</span>
         <span className="block text-sm text-muted">Share your link with other institutions and industry experts.</span>

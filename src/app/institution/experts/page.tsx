@@ -163,7 +163,7 @@ export default async function FindExperts({ searchParams }: { searchParams: Prom
 
         <section aria-live="polite" className="flex min-w-0 flex-col gap-3">
           {error ? (
-            <p className="rounded-2xl border border-line bg-white p-6 text-muted">We couldn&apos;t load experts. Please refresh the page.</p>
+            <p className="surface p-6 text-muted">We couldn&apos;t load experts. Please refresh the page.</p>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -179,7 +179,7 @@ export default async function FindExperts({ searchParams }: { searchParams: Prom
               </div>
 
               {rows.length === 0 ? (
-                <div className="flex flex-col items-center rounded-2xl border border-line bg-white px-6 py-12 text-center">
+                <div className="flex flex-col items-center surface px-6 py-12 text-center">
                   <span className="flex size-14 items-center justify-center rounded-full bg-brand-soft text-brand">
                     <SearchIcon className="size-7" />
                   </span>

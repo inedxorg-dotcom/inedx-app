@@ -30,7 +30,7 @@ export default async function AccountPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <h1 className="text-2xl font-bold tracking-tight text-ink">Account</h1>
 
-      <Link href="/expert/profile" className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 hover:bg-canvas sm:p-5">
+      <Link href="/expert/profile" className="flex items-center gap-4 surface p-4 hover:bg-canvas sm:p-5">
         <Avatar name={profile.full_name} email={profile.email} src={profile.avatar_url} size={56} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
@@ -84,7 +84,7 @@ export default async function AccountPage() {
       </Group>
 
       <form action="/auth/signout" method="post">
-        <button className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-white py-3.5 text-[15px] font-semibold text-danger hover:bg-danger-soft">
+        <button className="flex w-full items-center justify-center gap-2 surface py-3.5 text-[15px] font-semibold text-danger hover:bg-danger-soft">
           <LogoutIcon className="size-5" />
           Sign out
         </button>
@@ -99,7 +99,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   return (
     <section>
       <h2 className="mb-2 px-1 text-xs font-semibold tracking-wide text-subtle uppercase">{title}</h2>
-      <ul className="overflow-hidden rounded-2xl border border-line bg-white">{children}</ul>
+      <ul className="overflow-hidden surface">{children}</ul>
     </section>
   );
 }

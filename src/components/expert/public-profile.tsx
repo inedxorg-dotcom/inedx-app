@@ -4,7 +4,8 @@ import { DELIVERY_MODES, ENGAGEMENT_TYPES, HIGHLIGHT_KINDS, formatMonth, labelFo
 import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
 import { HeroCover } from "@/components/expert/profile-hero";
-import { MapPinIcon } from "@/components/app/icons";
+import { BriefcaseIcon, MapPinIcon } from "@/components/app/icons";
+import { ReadMore } from "@/components/ui/read-more";
 import { displayName } from "@/lib/names";
 import { dateRange } from "@/lib/dates";
 
@@ -47,152 +48,213 @@ export const loadPublicExpert = cache(async (slug: string) => {
 });
 
 /** The main column: intro card and all profile sections. */
-export function ExpertProfileMain({ e }: { e: PublicExpert }) {
+export function ExpertProfileMain({ e, actions }: { e: PublicExpert; actions?: React.ReactNode }) {
   const place = [e.city, e.state].filter(Boolean).join(", ");
   const name = displayName(e.full_name) ?? "InEdX expert";
   const current = [e.current_title, e.current_company].filter(Boolean).join(" at ");
+  const formats = e.delivery_modes.map((m) => labelFor(DELIVERY_MODES, m)).join(" & ");
+  const offers = e.engagement_types.map((t) => labelFor(ENGAGEMENT_TYPES, t));
   return (
-    <div className="flex min-w-0 flex-col gap-5">
-          <section className="overflow-hidden rounded-2xl border border-line bg-white">
-            <HeroCover className="h-24 sm:h-32" />
-            <div className="flex flex-col gap-3 px-5 pb-6 sm:px-6">
-              <div className="relative z-10 -mt-12 w-fit rounded-full sm:-mt-14">
-                <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={104} className="ring-4 ring-white" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{name}</h1>
-                  {e.is_verified && <VerifiedTick size={22} />}
-                </div>
-                {e.headline && <p className="mt-1 text-base leading-snug text-ink-2">{e.headline}</p>}
-                {current && current !== e.headline && <p className="mt-1.5 text-sm text-ink-2">{current}</p>}
-                <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                  {place && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPinIcon className="size-4" />
-                      {place}
-                    </span>
-                  )}
-                  {e.years_experience ? <span>{e.years_experience}+ years experience</span> : null}
-                </p>
-              </div>
-              {(e.linkedin_url || e.website_url) && (
-                <div className="flex flex-wrap gap-2">
-                  {e.linkedin_url && (
-                    <a href={e.linkedin_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-9 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas">
-                      LinkedIn ↗
-                    </a>
-                  )}
-                  {e.website_url && (
-                    <a href={e.website_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-9 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas">
-                      Website ↗
-                    </a>
-                  )}
-                </div>
+    <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
+      <section className="surface overflow-hidden">
+        <HeroCover className="h-28 sm:h-40" />
+        <div className="flex flex-col px-5 pb-6 sm:px-7">
+          <div className="relative z-10 -mt-14 w-fit rounded-full sm:-mt-[72px]">
+            <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={120} className="ring-[5px] ring-white sm:hidden" />
+            <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={144} className="hidden ring-[5px] ring-white sm:flex" />
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <h1 className="text-[26px] leading-tight font-extrabold tracking-tight text-ink sm:text-[32px]">{name}</h1>
+            {e.is_verified && <VerifiedTick size={24} />}
+          </div>
+          {e.headline && <p className="mt-1.5 text-[17px] leading-snug text-ink-2">{e.headline}</p>}
+          {current && current !== e.headline && <p className="mt-1 text-[15px] text-muted">{current}</p>}
+
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted">
+            {place && (
+              <li className="inline-flex items-center gap-1.5">
+                <MapPinIcon className="size-4" />
+                {place}
+              </li>
+            )}
+            {e.years_experience ? (
+              <li className="inline-flex items-center gap-1.5">
+                <BriefcaseIcon className="size-4" />
+                {e.years_experience}+ years
+              </li>
+            ) : null}
+            {formats && (
+              <li className="inline-flex items-center gap-1.5">
+                <span aria-hidden="true" className="size-2 rounded-full bg-teal" />
+                {formats}
+              </li>
+            )}
+          </ul>
+
+          {offers.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {offers.slice(0, 4).map((o) => (
+                <span key={o} className="rounded-full bg-brand-soft px-3 py-1 text-[13px] font-semibold text-brand">
+                  {o}
+                </span>
+              ))}
+              {offers.length > 4 && <span className="rounded-full bg-canvas px-3 py-1 text-[13px] font-semibold text-ink-2">+{offers.length - 4} more</span>}
+            </div>
+          )}
+
+          {(actions || e.linkedin_url || e.website_url) && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {actions}
+              {e.linkedin_url && (
+                <a href={e.linkedin_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas">
+                  LinkedIn ↗
+                </a>
+              )}
+              {e.website_url && (
+                <a href={e.website_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas">
+                  Website ↗
+                </a>
               )}
             </div>
-          </section>
-
-          {e.about && (
-            <Card title="About">
-              <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{e.about}</p>
-            </Card>
           )}
+        </div>
+      </section>
 
-          {e.teaching_topics.length > 0 && (
-            <Card title="Can teach">
-              <Chips items={e.teaching_topics} tone="teal" />
-            </Card>
-          )}
+      {e.teaching_topics.length > 0 && (
+        <Card title="Can teach">
+          <Chips items={e.teaching_topics} tone="teal" />
+        </Card>
+      )}
 
-          {e.experiences.length > 0 && (
-            <Card title="Experience">
-              <ul className="flex flex-col divide-y divide-line">
-                {e.experiences.map((x) => (
-                  <li key={x.id} className="py-4 first:pt-0 last:pb-0">
-                    <p className="font-semibold text-ink">{x.title}</p>
-                    <p className="text-[15px] text-ink-2">{[x.company, x.employment_type].filter(Boolean).join(" · ")}</p>
-                    <p className="text-sm text-muted">
-                      {[
-                        dateRange(x.start_date, x.end_date, x.is_current),
-                        x.location,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    {x.description && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-2">{x.description}</p>}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+      {e.about && (
+        <Card title="About">
+          <ReadMore text={e.about} lines={4} className="text-[15px] leading-relaxed text-ink-2" />
+        </Card>
+      )}
 
-          {e.highlights.length > 0 && (
-            <Card title="Highlights">
-              <ul className="flex flex-col divide-y divide-line">
-                {e.highlights.map((h) => (
-                  <li key={h.id} className="py-3.5 first:pt-0 last:pb-0">
-                    <p className="font-semibold text-ink">
-                      {h.url ? (
-                        <a href={h.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
-                          {h.title}
-                        </a>
-                      ) : (
-                        h.title
-                      )}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {[labelFor(HIGHLIGHT_KINDS, h.kind), h.organisation, formatMonth(h.happened_on)].filter(Boolean).join(" · ")}
-                    </p>
-                    {h.description && <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{h.description}</p>}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+      {e.experiences.length > 0 && (
+        <Card title="Experience">
+          <Folded
+            items={e.experiences.map((x) => (
+              <Entry
+                key={x.id}
+                mark={x.company}
+                title={x.title}
+                sub={[x.company, x.employment_type].filter(Boolean).join(" · ")}
+                meta={[dateRange(x.start_date, x.end_date, x.is_current), x.location].filter(Boolean).join(" · ")}
+                body={x.description}
+              />
+            ))}
+            more={(n) => `Show all ${n} experiences`}
+          />
+        </Card>
+      )}
 
-          {e.education.length > 0 && (
-            <Card title="Education">
-              <ul className="flex flex-col gap-4">
-                {e.education.map((x) => (
-                  <li key={x.id}>
-                    <p className="font-semibold text-ink">{x.institution}</p>
-                    <p className="text-[15px] text-ink-2">{[x.degree, x.field].filter(Boolean).join(", ")}</p>
-                    {(x.start_year || x.end_year) && (
-                      <p className="text-sm text-muted">{[x.start_year, x.end_year].filter(Boolean).join(" – ")}</p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+      {e.highlights.length > 0 && (
+        <Card title="Highlights">
+          <Folded
+            items={e.highlights.map((h) => (
+              <Entry
+                key={h.id}
+                mark={h.organisation || h.title}
+                title={h.url ? <a href={h.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">{h.title}</a> : h.title}
+                sub={[labelFor(HIGHLIGHT_KINDS, h.kind), h.organisation].filter(Boolean).join(" · ")}
+                meta={formatMonth(h.happened_on)}
+                body={h.description}
+              />
+            ))}
+            more={(n) => `Show all ${n} highlights`}
+          />
+        </Card>
+      )}
 
-          {e.certifications.length > 0 && (
-            <Card title="Certifications">
-              <ul className="flex flex-col gap-3">
-                {e.certifications.map((c) => (
-                  <li key={c.id}>
-                    <p className="font-semibold text-ink">
-                      {c.credential_url ? (
-                        <a href={c.credential_url} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
-                          {c.name}
-                        </a>
-                      ) : (
-                        c.name
-                      )}
-                    </p>
-                    <p className="text-sm text-muted">{[c.issuer, formatMonth(c.issued_on)].filter(Boolean).join(" · ")}</p>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+      {e.education.length > 0 && (
+        <Card title="Education">
+          <Folded
+            items={e.education.map((x) => (
+              <Entry
+                key={x.id}
+                mark={x.institution}
+                title={x.institution}
+                sub={[x.degree, x.field].filter(Boolean).join(", ")}
+                meta={[x.start_year, x.end_year].filter(Boolean).join(" – ")}
+              />
+            ))}
+            more={(n) => `Show all ${n}`}
+          />
+        </Card>
+      )}
 
-          {e.skills.length > 0 && (
-            <Card title="Skills">
-              <Chips items={e.skills} />
-            </Card>
-          )}
+      {e.certifications.length > 0 && (
+        <Card title="Certifications">
+          <Folded
+            items={e.certifications.map((c) => (
+              <Entry
+                key={c.id}
+                mark={c.issuer || c.name}
+                title={c.credential_url ? <a href={c.credential_url} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">{c.name}</a> : c.name}
+                sub={c.issuer}
+                meta={formatMonth(c.issued_on)}
+              />
+            ))}
+            more={(n) => `Show all ${n} certifications`}
+          />
+        </Card>
+      )}
+
+      {e.skills.length > 0 && (
+        <Card title="Skills">
+          <Chips items={e.skills} />
+        </Card>
+      )}
+    </div>
+  );
+}
+
+/** One row with a company/organisation mark, LinkedIn style. */
+function Entry({ mark, title, sub, meta, body }: { mark: string; title: React.ReactNode; sub?: string | null; meta?: string | null; body?: string | null }) {
+  return (
+    <div className="flex gap-3.5 py-4 first:pt-0">
+      <Mark text={mark} />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] leading-snug font-semibold text-ink">{title}</p>
+        {sub && <p className="text-[15px] text-ink-2">{sub}</p>}
+        {meta && <p className="text-sm text-muted">{meta}</p>}
+        {body && <ReadMore text={body} lines={3} className="mt-2 text-sm leading-relaxed text-ink-2" />}
+      </div>
+    </div>
+  );
+}
+
+/** A square with the organisation's initials, coloured from its name so each one is recognisable. */
+function Mark({ text }: { text: string }) {
+  const words = text.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w && !/^(of|the|and|for|at|&)$/i.test(w));
+  const letters = ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "•";
+  const tones = ["bg-brand-soft text-brand", "bg-teal-soft text-teal-text", "bg-[#fdf2e9] text-[#b54708]", "bg-[#f4f0fd] text-[#6941c6]", "bg-canvas text-ink-2"];
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return (
+    <span aria-hidden="true" className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-[15px] font-bold ${tones[h % tones.length]}`}>
+      {letters}
+    </span>
+  );
+}
+
+/** First few rows, the rest behind "Show all". */
+function Folded({ items, more, show = 3 }: { items: React.ReactNode[]; more: (n: number) => string; show?: number }) {
+  const first = items.slice(0, show);
+  const rest = items.slice(show);
+  return (
+    <div className="divide-y divide-line">
+      {first}
+      {rest.length > 0 && (
+        <details className="group">
+          <summary className="flex h-12 cursor-pointer list-none items-center justify-center text-[15px] font-semibold text-ink-2 hover:text-brand group-open:hidden [&::-webkit-details-marker]:hidden">
+            {more(items.length)} →
+          </summary>
+          <div className="divide-y divide-line [&>*:first-child]:pt-4">{rest}</div>
+        </details>
+      )}
     </div>
   );
 }
@@ -223,8 +285,8 @@ export function ExpertWorkDetails({ e }: { e: PublicExpert }) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
-      <h2 className="mb-4 text-lg font-semibold text-ink">{title}</h2>
+    <section className="surface px-5 pt-5 pb-1 sm:px-7 sm:pt-6 [&>*:last-child]:pb-5 sm:[&>*:last-child]:pb-6">
+      <h2 className="mb-4 text-[19px] font-bold tracking-tight text-ink">{title}</h2>
       {children}
     </section>
   );

@@ -58,7 +58,7 @@ export default async function SavedList({ params }: { params: Promise<{ id: stri
           ))}
         </ul>
       ) : (
-        <div className="rounded-2xl border border-line bg-white px-6 py-10 text-center">
+        <div className="surface px-6 py-10 text-center">
           <p className="text-[15px] text-muted">This list is empty. Tap the bookmark on any expert to add them.</p>
           <Link href="/institution/experts" className="mt-4 inline-flex h-10 items-center rounded-full bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-hover">
             Find experts

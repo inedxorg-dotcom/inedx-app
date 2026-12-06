@@ -69,7 +69,7 @@ export default async function InstitutionPublicPage({ params }: { params: Promis
       </header>
 
       <main className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
-        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:p-7">
+        <section className="flex flex-col gap-4 surface p-5 sm:flex-row sm:items-center sm:p-7">
           <InstitutionMark name={i.name} src={i.logo_url} size={88} />
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{i.name}</h1>
@@ -96,14 +96,14 @@ export default async function InstitutionPublicPage({ params }: { params: Promis
         </section>
 
         {i.about && (
-          <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
+          <section className="surface p-5 sm:p-7">
             <h2 className="mb-3 text-lg font-semibold text-ink">About</h2>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{i.about}</p>
           </section>
         )}
 
         <section className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5 sm:p-6">
+          <div className="flex flex-col gap-2 surface p-5 sm:p-6">
             <h2 className="text-base font-semibold text-ink">Are you an industry expert?</h2>
             <p className="text-[15px] text-muted">
               Build a verified profile so institutions like {i.short_name || i.name} can invite you for guest lectures, workshops and FDPs.
@@ -112,7 +112,7 @@ export default async function InstitutionPublicPage({ params }: { params: Promis
               Join as an expert
             </Link>
           </div>
-          <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5 sm:p-6">
+          <div className="flex flex-col gap-2 surface p-5 sm:p-6">
             <h2 className="text-base font-semibold text-ink">Work at {i.short_name || i.name}?</h2>
             <p className="text-[15px] text-muted">
               {i.on_inedx

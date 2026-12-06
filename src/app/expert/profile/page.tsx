@@ -38,7 +38,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       : null;
 
   const nextSteps = todo.length > 0 && (
-    <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <section className="surface p-4 sm:p-5">
       <StrengthMeter score={strength.score} compact />
       <ul className="mt-3 flex flex-col">
         {todo.slice(0, 3).map((i) => (
@@ -66,7 +66,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         )}
 
         {/* ---------- intro ---------- */}
-        <section id="intro" className="relative overflow-hidden rounded-2xl border border-line bg-white">
+        <section id="intro" className="relative overflow-hidden surface">
           <HeroCover className="h-24 sm:h-32" />
           <div className="absolute top-[6.5rem] right-2 sm:top-[8.5rem] sm:right-4">
             <EditTrigger anchor="basics" title="Edit intro" editor={basics} label="Edit intro" className="flex size-10 items-center justify-center rounded-full text-ink-2 hover:bg-canvas active:bg-line">
@@ -269,12 +269,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <aside className="hidden lg:block">
         <div className="sticky top-24 flex flex-col gap-4">
           {nextSteps || (
-            <section className="rounded-2xl border border-line bg-white p-5">
+            <section className="surface p-5">
               <StrengthMeter score={strength.score} compact />
               <p className="mt-2 text-sm text-muted">Your profile is complete.</p>
             </section>
           )}
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <section className="surface p-5">
             <h2 className="text-base font-semibold text-ink">Privacy</h2>
             <p className="mt-1 text-sm leading-relaxed text-muted">
               Your email, phone and fees are never shown on your public profile. Items marked{" "}

@@ -30,7 +30,7 @@ export default async function InstitutionRequest({ params }: { params: Promise<{
       </Link>
 
       {ex && (
-        <Link href={`/institution/experts/${ex.slug}`} className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 hover:bg-canvas/60 sm:p-5">
+        <Link href={`/institution/experts/${ex.slug}`} className="flex items-center gap-3.5 surface p-4 hover:bg-canvas/60 sm:p-5">
           <Avatar name={ex.name} email={ex.slug} src={ex.avatar_url} size={52} />
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
@@ -50,7 +50,7 @@ export default async function InstitutionRequest({ params }: { params: Promise<{
       )}
 
       {r.status === "sent" && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-3 surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px] text-ink-2">Waiting for {name.split(" ")[0]} to reply. We&apos;ll email you when they do.</p>
           <ConfirmButton
             action={closeRequest}
@@ -63,7 +63,7 @@ export default async function InstitutionRequest({ params }: { params: Promise<{
         </section>
       )}
       {r.status === "accepted" && (
-        <section className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-3 surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px] text-ink-2">After the session, mark it as done to keep your records tidy.</p>
           <ConfirmButton action={closeRequest} fields={{ id: r.id, status: "completed" }} label="Mark as done" confirm="Mark this session as done?" body="It moves to Past." />
         </section>

@@ -408,7 +408,7 @@ export function ItemSection({ section, items }: { section: SectionKey; items: Ro
   };
 
   return (
-    <section id={section} className="scroll-mt-20 rounded-2xl border border-line bg-white px-4 pt-3 pb-2 sm:px-6 sm:pt-4">
+    <section id={section} className="scroll-mt-20 surface px-4 pt-3 pb-2 sm:px-6 sm:pt-4">
       <div className="flex items-center gap-1">
         <div className="min-w-0 flex-1 py-1.5">
           <h2 className="text-lg font-semibold tracking-tight text-ink sm:text-xl">{t.title}</h2>

@@ -28,7 +28,7 @@ export default async function ExpertRequest({ params }: { params: Promise<{ id: 
         ← All requests
       </Link>
 
-      <section className="flex items-center gap-3.5 rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <section className="flex items-center gap-3.5 surface p-4 sm:p-5">
         <InstitutionMark name={inst?.name ?? "Institution"} src={inst?.logo_url} size={52} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink">
@@ -61,7 +61,7 @@ export default async function ExpertRequest({ params }: { params: Promise<{ id: 
 
       {r.status === "sent" && <ReplyPanel requestId={r.id} institution={inst?.name ?? "the institution"} />}
       {r.status === "withdrawn" && (
-        <p className="rounded-2xl border border-line bg-white p-5 text-[15px] text-muted">The institution withdrew this request. No reply is needed.</p>
+        <p className="surface p-5 text-[15px] text-muted">The institution withdrew this request. No reply is needed.</p>
       )}
     </div>
   );

@@ -29,7 +29,7 @@ export default async function InstitutionRequests({ searchParams }: { searchPara
       {rows.length > 0 ? (
         <RequestList rows={rows} base="/institution/requests" side="institution" />
       ) : (
-        <section className="flex flex-col items-center rounded-2xl border border-line bg-white px-6 py-10 text-center">
+        <section className="flex flex-col items-center surface px-6 py-10 text-center">
           <span className="flex size-16 items-center justify-center rounded-full bg-brand-soft text-brand">
             <InboxIcon className="size-8" />
           </span>

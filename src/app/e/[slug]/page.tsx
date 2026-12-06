@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { getSession } from "@/lib/auth";
 import { recordProfileView, visitorKey } from "@/lib/activity";
 import { Logo } from "@/components/brand/logo";
+import { ShareProfileButton } from "@/components/expert/share-profile";
 import { ExpertProfileMain, ExpertWorkDetails, loadPublicExpert } from "@/components/expert/public-profile";
 import { displayName, firstName } from "@/lib/names";
 
@@ -24,7 +25,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${name} · InEdX expert`,
       description,
       type: "profile",
-      images: e.avatar_url ? [{ url: e.avatar_url }] : undefined,
     },
   };
 }
@@ -42,7 +42,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
   }
 
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="min-h-dvh bg-canvas">
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" aria-label="InEdX">
@@ -55,10 +55,20 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
       </header>
 
       <main className="mx-auto grid max-w-5xl gap-5 px-4 pt-5 pb-6 sm:px-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6 lg:pb-12">
-        <ExpertProfileMain e={e} />
+        <ExpertProfileMain
+          e={e}
+          actions={
+            <>
+              <Link href="/signup?as=institution" className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-hover">
+                Invite to your institution
+              </Link>
+              <ShareProfileButton path={`/e/${e.slug}`} name={displayName(e.full_name) ?? "InEdX expert"} label="Share" variant="outline" />
+            </>
+          }
+        />
 
         <aside className="flex flex-col gap-5">
-          <section id="work-with" className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-6">
+          <section id="work-with" className="surface flex flex-col gap-4 p-5 lg:sticky lg:top-6">
             <h2 className="text-base font-semibold">Work with {firstName(e.full_name) ?? "this expert"}</h2>
             <ExpertWorkDetails e={e} />
             <Link

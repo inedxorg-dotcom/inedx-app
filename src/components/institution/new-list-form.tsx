@@ -14,7 +14,7 @@ export function NewListForm() {
   }, [state.ok, state.at]);
 
   return (
-    <form key={key} action={action} className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <form key={key} action={action} className="flex flex-col gap-2 surface p-4 sm:p-5">
       <label htmlFor="new-list" className="text-[15px] font-semibold text-ink">
         New list
       </label>

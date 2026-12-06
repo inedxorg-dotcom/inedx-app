@@ -128,7 +128,7 @@ export function EditableCard({
 }) {
   const { open, setOpen, edit } = useEditPanel(id);
   return (
-    <section id={id} className="scroll-mt-20 rounded-2xl border border-line bg-white px-4 pt-3 pb-5 sm:px-6 sm:pt-4">
+    <section id={id} className="scroll-mt-20 surface px-4 pt-3 pb-5 sm:px-6 sm:pt-4">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 py-1.5">
           <h2 className="text-lg font-semibold tracking-tight text-ink sm:text-xl">{title}</h2>

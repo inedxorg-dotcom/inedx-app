@@ -26,10 +26,19 @@
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
 
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-card: 12px;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+}
+
+/* Every heading uses the display face. */
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    word-spacing: 0.08em; /* the display face sets words close together */
+  }
 }
 
 /* App surface: a white card lifted by a soft shadow instead of a grey border. */

@@ -57,7 +57,7 @@ export default async function TeamPage() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <section className="surface p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-ink">Members</h2>
         <ul className="mt-4 flex flex-col divide-y divide-line">
           {members.map((m) => (
@@ -81,7 +81,7 @@ export default async function TeamPage() {
         )}
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <section className="flex flex-col gap-3 surface p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-ink">Invite colleagues</h2>
         <p className="text-[15px] text-ink-2">
           Colleagues join by signing up with their official <span className="font-semibold">@{ctx.institution.email_domain}</span> email.

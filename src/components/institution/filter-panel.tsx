@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 export function FilterPanel({ activeCount, children }: { activeCount: number; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl border border-line bg-white lg:sticky lg:top-24">
+    <div className="surface lg:sticky lg:top-24">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

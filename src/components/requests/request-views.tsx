@@ -63,7 +63,7 @@ export function whenText(r: { preferred_date: string | null; date_note: string |
 /** Requests as a tappable list (inbox style). */
 export function RequestList({ rows, base, side }: { rows: RequestRow[]; base: string; side: "expert" | "institution" }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+    <ul className="divide-y divide-line overflow-hidden surface">
       {rows.map((r) => {
         const fresh = r.status === "sent";
         return (
@@ -111,7 +111,7 @@ export function RequestFacts({ r }: { r: RequestDetail }) {
     ["Fee offered", r.fee_offered_inr != null ? formatInr(r.fee_offered_inr) : "To be discussed"],
   ];
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+    <section className="surface p-5 sm:p-6">
       <p className="text-sm font-medium text-muted">{labelFor(ENGAGEMENT_TYPES, r.engagement_type)}</p>
       <h1 className="mt-0.5 text-xl font-bold tracking-tight text-ink sm:text-2xl">{r.topic}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">

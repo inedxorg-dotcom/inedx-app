@@ -30,7 +30,7 @@ export function ProfileHero({
 }) {
   const photo = <Avatar name={name} email={email} src={avatarUrl} size={88} className="ring-4 ring-white" />;
   return (
-    <section className={cn("overflow-hidden rounded-2xl border border-line bg-white", className)}>
+    <section className={cn("overflow-hidden surface", className)}>
       <HeroCover className="h-24 sm:h-28" />
       <div className="px-5 pb-5 sm:px-6">
         <div className="relative z-10 -mt-11 mb-3 w-fit rounded-full">{photoHref ? <Link href={photoHref} aria-label="Change photo">{photo}</Link> : photo}</div>

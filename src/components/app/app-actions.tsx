@@ -20,7 +20,7 @@ export function InstallRow() {
   const install = useInstall();
   if (!install.available) return null;
   return (
-    <ul className="overflow-hidden rounded-2xl border border-line bg-white">
+    <ul className="overflow-hidden surface">
       <ActionRow icon={<DownloadIcon />} label="Install the InEdX app" onClick={install.open} />
     </ul>
   );

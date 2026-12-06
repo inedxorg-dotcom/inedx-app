@@ -10,7 +10,9 @@ export function ShareProfileButton({
   name,
   className,
   label = "Share profile",
+  variant = "primary",
 }: {
+  variant?: "primary" | "outline";
   path: string;
   name: string;
   className?: string;
@@ -37,7 +39,8 @@ export function ShareProfileButton({
         setTimeout(() => setCopied(false), 2000);
       }}
       className={cn(
-        "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-hover active:scale-[0.98]",
+        "inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors active:scale-[0.98]",
+        variant === "primary" ? "bg-brand text-white hover:bg-brand-hover" : "border border-line-strong bg-white text-ink hover:bg-canvas",
         className,
       )}
     >

@@ -19,7 +19,7 @@ export default async function SavedLists() {
       </div>
 
       {lists.length > 0 ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden surface">
           {lists.map((l) => (
             <li key={l.id}>
               <Link href={`/institution/saved/${l.id}`} className="flex items-center gap-3.5 px-4 py-4 hover:bg-canvas/60 sm:px-5">
@@ -38,7 +38,7 @@ export default async function SavedLists() {
           ))}
         </ul>
       ) : (
-        <section className="flex flex-col items-center rounded-2xl border border-line bg-white px-6 py-10 text-center">
+        <section className="flex flex-col items-center surface px-6 py-10 text-center">
           <span className="flex size-16 items-center justify-center rounded-full bg-brand-soft text-brand">
             <BookmarkIcon className="size-8" />
           </span>

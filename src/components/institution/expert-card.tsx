@@ -48,14 +48,14 @@ export function ExpertCard({
   const href = `/institution/experts/${e.slug}`;
 
   return (
-    <article className="relative flex gap-3.5 rounded-2xl border border-line bg-white p-4 transition-shadow hover:shadow-card sm:gap-4 sm:p-5">
+    <article className="surface relative flex gap-3.5 p-4 transition-shadow hover:shadow-[0_4px_16px_rgb(16_24_40/0.08)] sm:gap-4 sm:p-5">
       <Link href={href} className="shrink-0" tabIndex={-1} aria-hidden="true">
-        <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={64} className="sm:size-[72px]!" />
+        <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={64} className="sm:size-20!" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="min-w-0">
           <h3 className="flex items-center gap-1.5">
-            <Link href={href} className="truncate text-[17px] font-semibold text-ink hover:underline">
+            <Link href={href} className="truncate text-[17px] font-bold tracking-tight text-ink hover:underline">
               {name}
             </Link>
             {e.is_verified && <VerifiedTick size={18} />}
@@ -75,7 +75,14 @@ export function ExpertCard({
         {topics.length > 0 && (
           <ul className="flex flex-wrap gap-1.5" aria-label="Topics and skills">
             {topics.map((t) => (
-              <li key={t} className="rounded-full bg-canvas px-2.5 py-1 text-[13px] font-medium text-ink-2">
+              <li
+                key={t}
+                className={
+                  words.some((w) => w && t.toLowerCase().includes(w))
+                    ? "rounded-full bg-brand-soft px-2.5 py-1 text-[13px] font-semibold text-brand"
+                    : "rounded-full bg-canvas px-2.5 py-1 text-[13px] font-medium text-ink-2"
+                }
+              >
                 {t}
               </li>
             ))}

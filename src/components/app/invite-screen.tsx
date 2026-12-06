@@ -17,7 +17,7 @@ export async function InviteScreen({ userId, audience }: { userId: string; audie
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 sm:gap-5">
-      <section className="overflow-hidden rounded-2xl border border-line bg-white">
+      <section className="overflow-hidden surface">
         <div className="relative overflow-hidden bg-navy px-5 py-7 text-white sm:px-7 sm:py-9">
           <div className="absolute inset-0 bg-[radial-gradient(120%_140%_at_100%_0%,#203fbe_0%,transparent_55%)]" aria-hidden="true" />
           <div className="absolute inset-0 bg-[radial-gradient(70%_120%_at_0%_100%,rgba(19,163,138,0.45)_0%,transparent_60%)]" aria-hidden="true" />
@@ -35,7 +35,7 @@ export async function InviteScreen({ userId, audience }: { userId: string; audie
         </div>
       </section>
 
-      <section className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <section className="flex items-center gap-4 surface p-4 sm:p-5">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-teal-soft text-xl font-bold text-teal-text tabular-nums">
           {joined}
         </span>
