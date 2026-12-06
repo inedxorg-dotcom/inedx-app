@@ -216,9 +216,12 @@ export function welcomeEmail(d: {
 // Blue tick: "You're verified"
 // ---------------------------------------------------------------------
 
+/** Written to the audit log once the blue-tick email has actually gone out. */
+const VERIFIED_SENT = "email.verified_sent";
+
 /**
- * Sent when an admin gives an expert the blue tick. Only the first time ever:
- * if the tick was given before (and later removed), we don't email again.
+ * Sent when an admin gives an expert the blue tick. Each expert gets it once:
+ * after it has gone out, removing and re-giving the tick sends nothing.
  */
 export async function sendVerifiedEmail(profileId: string) {
   try {
@@ -229,17 +232,21 @@ export async function sendVerifiedEmail(profileId: string) {
       admin
         .from("audit_log")
         .select("id", { count: "exact", head: true })
-        .eq("action", "profile.verified")
+        .eq("action", VERIFIED_SENT)
         .eq("target_id", profileId),
     ]);
     if (!person?.email || !person.is_verified || person.role !== "expert") return;
-    if ((count ?? 0) > 1) return; // ticked before: already told them once
+    if ((count ?? 0) > 0) return; // already emailed once, never again
 
     const { subject, html, text } = verifiedEmail({
       name: person.full_name,
       publicPath: expert?.is_public && expert.slug ? `/e/${expert.slug}` : null,
     });
-    await sendEmail({ to: person.email, subject, html, text, idempotencyKey: `verified-${profileId}` });
+    // The key also stops a double-tap on "Give blue tick" sending two emails.
+    const sent = await sendEmail({ to: person.email, subject, html, text, idempotencyKey: `verified-${profileId}` });
+    if (sent) {
+      await admin.from("audit_log").insert({ action: VERIFIED_SENT, target_type: "profile", target_id: profileId });
+    }
   } catch (e) {
     console.error("sendVerifiedEmail", e);
   }
