@@ -24,7 +24,7 @@ export function Textarea({
         defaultValue={defaultValue ?? ""}
         onChange={(e) => setCount(e.target.value.length)}
         className={cn(
-          "min-h-28 rounded-lg border border-line-strong bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-ink placeholder:text-subtle",
+          "min-h-28 rounded-lg border border-line-strong bg-white px-3.5 py-2.5 text-base leading-relaxed sm:text-[15px] text-ink placeholder:text-subtle",
           "focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10",
           className,
         )}

@@ -56,7 +56,7 @@ export function PayButton() {
       amount: order.amount,
       currency: order.currency,
       name: "InEdX",
-      description: "Expert membership · one-time",
+      description: "Expert membership",
       image: `${window.location.origin}/brand/inedx-mark.png`,
       prefill: { name: order.name, email: order.email },
       theme: { color: "#203FBE" },

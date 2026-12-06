@@ -60,9 +60,9 @@ export default async function OnboardingPage({
             <div className="flex flex-col gap-1.5">
               <h2 className="text-lg font-semibold">Expert membership</h2>
               <p className="text-[15px] leading-relaxed text-muted">
-                Next you&apos;ll activate your membership with a one-time fee of{" "}
+                Next you&apos;ll activate your membership with a fee of{" "}
                 <span className="font-semibold text-ink">₹299</span>, then build your profile.
-                Your phone and email stay private until you accept an introduction.
+                Your phone and email are never shown on your public profile.
               </p>
             </div>
             <ExpertStart />
@@ -89,8 +89,7 @@ export default async function OnboardingPage({
               <div className="flex flex-col gap-1.5">
                 <h2 className="text-lg font-semibold">Tell us about your institution</h2>
                 <p className="text-[15px] leading-relaxed text-muted">
-                  Our team reviews every institution before it can post opportunities, usually within one
-                  working day.
+                  Our team reviews every institution by hand before it can use InEdX.
                 </p>
               </div>
               <InstitutionForm />

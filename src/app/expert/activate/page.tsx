@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: "Activate your membership" };
 
 const BENEFITS = [
   "A professional profile institutions can discover",
-  "AI fills your profile from your resume in seconds",
+  "AI fills your profile from your resume, and you review it",
   "Your own shareable profile link for LinkedIn",
-  "Eligible for the InEdX verified blue tick",
-  "Phone and email stay private until you accept an introduction",
-  "No renewals and no commission on your fees",
+  "Our team reviews profiles for the InEdX blue tick",
+  "Your phone and email are never shown on your public profile",
+  "No commission on your fees",
 ];
 
 export default async function ActivatePage() {
@@ -22,7 +22,7 @@ export default async function ActivatePage() {
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div className="flex flex-col gap-2 text-center">
         <h1 className="text-[28px] font-bold tracking-tight">Activate your expert membership</h1>
-        <p className="text-[15px] text-muted">One payment. Lifetime access. Then build your profile.</p>
+        <p className="text-[15px] text-muted">Pay once to activate, then build your profile.</p>
       </div>
 
       <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
@@ -30,10 +30,9 @@ export default async function ActivatePage() {
           <div>
             <p className="text-sm text-white/70">InEdX expert membership</p>
             <p className="mt-1 text-[34px] font-bold leading-none">
-              ₹299 <span className="text-base font-medium text-white/70">one time</span>
+              ₹299
             </p>
           </div>
-          <span className="rounded-full bg-teal px-3 py-1 text-xs font-semibold">No renewals</span>
         </div>
         <div className="flex flex-col gap-6 p-6">
           <ul className="flex flex-col gap-3">

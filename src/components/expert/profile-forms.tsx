@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteItem,
@@ -22,6 +22,9 @@ import { Input } from "@/components/ui/input";
 import { SaveBar } from "@/components/ui/save-bar";
 import { TagInput } from "@/components/ui/tag-input";
 import { Textarea } from "@/components/ui/textarea";
+import { SheetBody, SheetFooter } from "@/components/ui/dialog";
+import { useAppUI } from "@/components/app/app-ui";
+import { EditPanel, PencilButton, PlusButton, useEdit, useEditPanel } from "@/components/expert/editable";
 
 const initial: ActionState = { error: null };
 const v = (x: string | number | null | undefined) => (x == null ? "" : String(x));
@@ -43,6 +46,8 @@ export function PhotoUpload({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
+  const edit = useEdit();
+  const ui = useAppUI();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,26 +62,30 @@ export function PhotoUpload({
     const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
     if (upErr) {
       setBusy(false);
-      return setError("Upload failed. Please try again.");
+      return setError("Upload failed. Check your connection and try again.");
     }
     const { data } = supabase.storage.from("avatars").getPublicUrl(path);
     const res = await saveAvatar(data.publicUrl);
     setBusy(false);
     if (res.error) return setError(res.error);
     router.refresh();
+    const msg = { title: "Photo updated", message: "Your new photo is on your profile." };
+    if (edit) edit.done(msg);
+    else ui.saved(msg);
   }
 
   return (
-    <div className="flex items-center gap-5">
-      <Avatar name={name} email={email} src={avatarUrl} size={88} />
-      <div className="flex flex-col gap-2">
-        <div className="flex gap-2">
-          <Button type="button" variant="secondary" size="sm" loading={busy} onClick={() => inputRef.current?.click()}>
-            {avatarUrl ? "Change photo" : "Upload photo"}
-          </Button>
-        </div>
-        <p className="text-sm text-muted">A clear, professional headshot. JPG or PNG, up to 2 MB.</p>
-        {error && <p className="text-sm text-danger">{error}</p>}
+    <>
+      <SheetBody className="items-center py-8 text-center">
+        <Avatar name={name} email={email} src={avatarUrl} size={160} />
+        <p className="max-w-xs text-[15px] text-muted">
+          A clear, friendly headshot helps institutions recognise you. JPG, PNG or WebP, up to 2 MB.
+        </p>
+        {error && (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
         <input
           ref={inputRef}
           type="file"
@@ -88,20 +97,40 @@ export function PhotoUpload({
             e.target.value = "";
           }}
         />
-      </div>
-    </div>
+      </SheetBody>
+      <SheetFooter>
+        {edit && (
+          <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full">
+            Cancel
+          </Button>
+        )}
+        <Button type="button" loading={busy} onClick={() => inputRef.current?.click()} className="rounded-full">
+          {busy ? "Uploading…" : avatarUrl ? "Choose a new photo" : "Upload photo"}
+        </Button>
+      </SheetFooter>
+    </>
   );
 }
 
 // ---------------------------------------------------------------------
 // Basics
 // ---------------------------------------------------------------------
-export function BasicsForm({ fullName, expert }: { fullName: string | null; expert: ExpertProfile }) {
+export function BasicsForm({
+  fullName,
+  expert,
+  focus,
+}: {
+  fullName: string | null;
+  expert: ExpertProfile;
+  focus?: "about" | "links";
+}) {
   const [state, action, pending] = useActionState(saveBasics, initial);
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form action={action} className="flex min-h-full flex-col" noValidate>
+      <SheetBody className="flex-1">
+      <p className="-mb-1 text-sm text-muted">* Required</p>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Full name" name="full_name" defaultValue={v(fullName)} required maxLength={120} />
+        <Input label="Full name *" name="full_name" defaultValue={v(fullName)} required maxLength={120} />
         <Input label="Industry" name="industry" defaultValue={v(expert.industry)} maxLength={80} placeholder="e.g. Information Technology" />
       </div>
       <Input
@@ -126,11 +155,12 @@ export function BasicsForm({ fullName, expert }: { fullName: string | null; expe
         name="about"
         defaultValue={expert.about}
         maxLength={3000}
-        rows={5}
+        rows={6}
+        autoFocus={focus === "about"}
         hint="Your experience, what you're known for, and what students gain from your sessions."
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="LinkedIn profile" name="linkedin_url" defaultValue={v(expert.linkedin_url)} placeholder="linkedin.com/in/your-name" />
+        <Input label="LinkedIn profile" name="linkedin_url" defaultValue={v(expert.linkedin_url)} placeholder="linkedin.com/in/your-name" autoFocus={focus === "links"} />
         <Input label="Website or portfolio" name="website_url" defaultValue={v(expert.website_url)} placeholder="Optional" />
       </div>
       <Input
@@ -139,9 +169,10 @@ export function BasicsForm({ fullName, expert }: { fullName: string | null; expe
         type="tel"
         defaultValue={v(expert.phone)}
         placeholder="+91 98765 43210"
-        hint="Never shown on your profile. Shared only when you accept an introduction."
+        hint="Only you can see this. It's never shown on your public profile."
       />
-      <SaveBar state={state} pending={pending} />
+      </SheetBody>
+      <SaveBar state={state} pending={pending} saved={{ title: "Profile updated", message: "Your intro and details are saved." }} />
     </form>
   );
 }
@@ -152,7 +183,8 @@ export function BasicsForm({ fullName, expert }: { fullName: string | null; expe
 export function TeachingForm({ expert }: { expert: ExpertProfile }) {
   const [state, action, pending] = useActionState(saveTeaching, initial);
   return (
-    <form action={action} className="flex flex-col gap-5" noValidate>
+    <form action={action} className="flex min-h-full flex-col" noValidate>
+      <SheetBody className="flex-1">
       <TagInput
         name="teaching_topics"
         label="Topics you can teach"
@@ -198,10 +230,10 @@ export function TeachingForm({ expert }: { expert: ExpertProfile }) {
         <Input label="Up to (₹, private)" name="fee_max_inr" inputMode="numeric" defaultValue={v(expert.fee_max_inr)} placeholder="15000" />
       </div>
       <p className="-mt-2 text-sm text-muted">
-        Fees are private and only used to match you with the right opportunities. You agree the final fee directly with the institution.
+        Only you can see your fees. They&apos;re never shown on your public profile. You agree the final fee directly with the institution.
       </p>
-
-      <SaveBar state={state} pending={pending} />
+      </SheetBody>
+      <SaveBar state={state} pending={pending} saved={{ title: "Teaching details saved", message: "Your topics and availability are updated." }} />
     </form>
   );
 }
@@ -221,9 +253,11 @@ function Check({ name, value, label, defaultChecked }: { name: string; value: st
 export function SkillsForm({ skills }: { skills: string[] }) {
   const [state, action, pending] = useActionState(saveSkills, initial);
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <TagInput name="skills" label="Skills" defaultValue={skills} max={50} placeholder="e.g. AWS, Kubernetes, Team leadership" />
-      <SaveBar state={state} pending={pending} />
+    <form action={action} className="flex min-h-full flex-col">
+      <SheetBody className="flex-1">
+        <TagInput name="skills" label="Skills" defaultValue={skills} max={50} placeholder="e.g. AWS, Kubernetes, Team leadership" />
+      </SheetBody>
+      <SaveBar state={state} pending={pending} saved={{ title: "Skills saved", message: "Your skills are updated." }} />
     </form>
   );
 }
@@ -234,7 +268,8 @@ export function SkillsForm({ skills }: { skills: string[] }) {
 export function LinkForm({ slug, isPublic, origin }: { slug: string; isPublic: boolean; origin: string }) {
   const [state, action, pending] = useActionState(saveLink, initial);
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form action={action} className="flex min-h-full flex-col" noValidate>
+      <SheetBody className="flex-1">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="slug" className="text-sm font-medium text-ink-2">
           Your profile link
@@ -243,7 +278,7 @@ export function LinkForm({ slug, isPublic, origin }: { slug: string; isPublic: b
           <span className="shrink-0 border-r border-line bg-canvas px-3 py-2.5 text-[15px] text-muted">
             <span className="hidden sm:inline">{origin}</span>/e/
           </span>
-          <input id="slug" name="slug" defaultValue={slug} maxLength={60} className="h-11 min-w-0 flex-1 px-3 text-[15px] focus:outline-none" />
+          <input id="slug" name="slug" defaultValue={slug} maxLength={60} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="h-11 min-w-0 flex-1 px-3 text-base focus:outline-none sm:text-[15px]" />
         </div>
         <p className="text-sm text-muted">Letters, numbers and dashes. Share this on LinkedIn and in your email signature.</p>
       </div>
@@ -254,7 +289,8 @@ export function LinkForm({ slug, isPublic, origin }: { slug: string; isPublic: b
           <span className="block text-sm text-muted">Your email, phone and fees are never shown.</span>
         </span>
       </label>
-      <SaveBar state={state} pending={pending} />
+      </SheetBody>
+      <SaveBar state={state} pending={pending} saved={{ title: "Profile link saved", message: "Your link and visibility are updated." }} />
     </form>
   );
 }
@@ -341,145 +377,201 @@ function describe(section: SectionKey, i: Row): { title: string; subtitle?: stri
   }
 }
 
-export function ItemSection({ section, items, addLabel }: { section: SectionKey; items: Row[]; addLabel: string }) {
-  const [editing, setEditing] = useState<string | null>(null);
+const SECTION_TEXT: Record<SectionKey, { title: string; one: string; description?: string; empty: string; icon: string }> = {
+  experience: { title: "Experience", one: "experience", empty: "Add the roles that show your expertise.", icon: "M4 8h16v11H4zM9 8V5h6v3" },
+  education: { title: "Education", one: "education", empty: "Add your degrees and where you studied.", icon: "M3 9l9-5 9 5-9 5zM7 11.5V16c3 2 7 2 10 0v-4.5" },
+  certification: { title: "Certifications", one: "certification", empty: "Add certifications that back up your skills.", icon: "M12 3l2.5 2 3-.5.7 3 2.6 1.6-1.3 2.9 1.3 2.9-2.6 1.6-.7 3-3-.5L12 21l-2.5-2-3 .5-.7-3L3.2 15l1.3-2.9L3.2 9.1l2.6-1.6.7-3 3 .5z" },
+  highlight: {
+    title: "Highlights",
+    one: "highlight",
+    description: "Past sessions at institutions, talks, publications, awards and patents.",
+    empty: "Proof of teaching matters to institutions. Add a past guest lecture, workshop or talk.",
+    icon: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+  },
+};
+
+/** A list section card (experience, education, certifications, highlights) with add and edit panels. */
+export function ItemSection({ section, items }: { section: SectionKey; items: Row[] }) {
+  const t = SECTION_TEXT[section];
+  const { open, setOpen, edit } = useEditPanel(section);
+  const [editing, setEditing] = useState<Row | null>(null);
+
+  const openNew = () => {
+    setEditing(null);
+    setOpen(true);
+  };
+  const openItem = (item: Row) => {
+    setEditing(item);
+    setOpen(true);
+  };
 
   return (
-    <div className="flex flex-col">
-      {items.length === 0 && editing !== "new" && <p className="pb-4 text-[15px] text-muted">Nothing added yet.</p>}
-      <ul className="flex flex-col">
-        {items.map((item) => {
-          const r = describe(section, item);
-          return (
-            <li key={item.id} className="border-b border-line py-4 first:pt-0">
-              {editing === item.id ? (
-                <ItemForm section={section} item={item} onDone={() => setEditing(null)} />
-              ) : (
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-ink">{r.title}</p>
-                    {r.subtitle && <p className="text-[15px] text-ink-2">{r.subtitle}</p>}
-                    {r.meta && <p className="text-sm text-muted">{r.meta}</p>}
-                    {r.body && <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-ink-2">{r.body}</p>}
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(item.id)}>
-                      Edit
-                    </Button>
-                    <form action={deleteItem} onSubmit={(e) => !confirm("Remove this item?") && e.preventDefault()}>
-                      <input type="hidden" name="section" value={section} />
-                      <input type="hidden" name="id" value={item.id} />
-                      <Button type="submit" variant="ghost" size="sm" className="text-danger hover:bg-danger-soft">
-                        Remove
-                      </Button>
-                    </form>
-                  </div>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {editing === "new" ? (
-        <div className="pt-4">
-          <ItemForm section={section} onDone={() => setEditing(null)} />
+    <section id={section} className="scroll-mt-20 rounded-2xl border border-line bg-white px-4 pt-3 pb-2 sm:px-6 sm:pt-4">
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1 py-1.5">
+          <h2 className="text-lg font-semibold tracking-tight text-ink sm:text-xl">{t.title}</h2>
+          {t.description && <p className="mt-0.5 text-sm text-muted">{t.description}</p>}
+        </div>
+        <PlusButton label={`Add ${t.one}`} onClick={openNew} />
+      </div>
+
+      {items.length === 0 ? (
+        <div className="flex flex-col items-start gap-3 pt-2 pb-4">
+          <p className="text-[15px] text-muted">{t.empty}</p>
+          <button
+            type="button"
+            onClick={openNew}
+            className="h-9 rounded-full border border-brand px-4 text-[15px] font-semibold text-brand hover:bg-brand-soft"
+          >
+            Add {t.one}
+          </button>
         </div>
       ) : (
-        <div className="pt-4">
-          <Button type="button" variant="secondary" size="sm" onClick={() => setEditing("new")}>
-            + {addLabel}
-          </Button>
-        </div>
+        <ul className="mt-1">
+          {items.map((item) => {
+            const r = describe(section, item);
+            return (
+              <li key={item.id} className="flex gap-3 border-t border-line py-4 first:border-0 first:pt-2">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-canvas text-subtle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+                    <path d={t.icon} />
+                  </svg>
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-semibold leading-snug text-ink sm:text-base">{r.title}</p>
+                  {r.subtitle && <p className="text-[15px] text-ink-2">{r.subtitle}</p>}
+                  {r.meta && <p className="text-sm text-muted">{r.meta}</p>}
+                  {r.body && <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-ink-2">{r.body}</p>}
+                </div>
+                <PencilButton label={`Edit ${r.title}`} onClick={() => openItem(item)} className="-mt-2 -mr-2" />
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </div>
+
+      <EditPanel open={open} edit={edit} title={editing ? `Edit ${t.one}` : `Add ${t.one}`}>
+        <ItemForm section={section} item={editing ?? undefined} />
+      </EditPanel>
+    </section>
   );
 }
 
-function ItemForm({ section, item, onDone }: { section: SectionKey; item?: Row; onDone: () => void }) {
+function ItemForm({ section, item }: { section: SectionKey; item?: Row }) {
   const [state, action, pending] = useActionState(saveItem, initial);
   const [current, setCurrent] = useState(Boolean(item?.is_current));
-
-  useEffect(() => {
-    if (state.ok) onDone();
-  }, [state.ok, state.at, onDone]);
+  const t = SECTION_TEXT[section];
+  const noun = t.one.charAt(0).toUpperCase() + t.one.slice(1);
 
   return (
-    <form action={action} className="grid gap-4 rounded-card border border-line bg-canvas/60 p-4 sm:grid-cols-2" noValidate>
-      <input type="hidden" name="section" value={section} />
-      <input type="hidden" name="id" value={item?.id ?? ""} />
-      {SECTION_FIELDS[section].map((f) => {
-        const value = item?.[f.name];
-        if (f.kind === "checkbox") {
-          return (
-            <label key={f.name} className="flex items-center gap-2.5 text-[15px] text-ink-2 sm:col-span-2">
-              <input
-                type="checkbox"
-                name={f.name}
-                defaultChecked={Boolean(value)}
-                onChange={(e) => setCurrent(e.target.checked)}
-                className="size-4 accent-[#203FBE]"
-              />
-              {f.label}
-            </label>
-          );
-        }
-        if (f.kind === "textarea") {
-          return (
-            <div key={f.name} className="sm:col-span-2">
-              <Textarea label={f.label} name={f.name} defaultValue={value as string | null} maxLength={f.max} rows={4} />
-            </div>
-          );
-        }
-        if (f.kind === "select") {
-          return (
-            <div key={f.name} className={f.half ? "flex flex-col gap-1.5" : "flex flex-col gap-1.5 sm:col-span-2"}>
-              <label htmlFor={`${section}-${f.name}`} className="text-sm font-medium text-ink-2">
-                {f.label}
-              </label>
-              <select
-                id={`${section}-${f.name}`}
-                name={f.name}
-                defaultValue={v(value as string) || f.options[0].key}
-                className="h-11 rounded-lg border border-line-strong bg-white px-3 text-[15px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
-              >
-                {f.options.map((o) => (
-                  <option key={o.key} value={o.key}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          );
-        }
-        const disabled = section === "experience" && f.name === "end_date" && current;
-        return (
-          <div key={f.name} className={f.half ? "" : "sm:col-span-2"}>
-            <Input
-              label={f.label}
-              name={f.name}
-              type={f.kind === "month" ? "month" : "text"}
-              inputMode={f.kind === "year" ? "numeric" : undefined}
-              maxLength={f.kind === "year" ? 4 : f.max}
-              placeholder={f.kind === "year" ? "YYYY" : f.placeholder}
-              defaultValue={f.kind === "month" ? toMonth(value as string | null) : v(value as string | number | null)}
-              disabled={disabled}
-            />
-          </div>
-        );
-      })}
-      <div className="flex items-center justify-end gap-3 sm:col-span-2">
-        {state.error && (
-          <p role="alert" className="mr-auto text-sm text-danger">
-            {state.error}
-          </p>
-        )}
-        <Button type="button" variant="ghost" onClick={onDone}>
-          Cancel
-        </Button>
-        <Button type="submit" loading={pending}>
-          Save
-        </Button>
-      </div>
+    <form action={action} className="flex min-h-full flex-col" noValidate>
+      <SheetBody className="flex-1">
+        <p className="-mb-1 text-sm text-muted">* Required</p>
+        <input type="hidden" name="section" value={section} />
+        <input type="hidden" name="id" value={item?.id ?? ""} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SECTION_FIELDS[section].map((f) => {
+            const value = item?.[f.name];
+            const label = "required" in f && f.required ? `${f.label} *` : f.label;
+            if (f.kind === "checkbox") {
+              return (
+                <label key={f.name} className="flex items-center gap-3 py-1 text-[15px] text-ink-2 sm:col-span-2">
+                  <input
+                    type="checkbox"
+                    name={f.name}
+                    defaultChecked={Boolean(value)}
+                    onChange={(e) => setCurrent(e.target.checked)}
+                    className="size-5 accent-[#203FBE]"
+                  />
+                  {f.label}
+                </label>
+              );
+            }
+            if (f.kind === "textarea") {
+              return (
+                <div key={f.name} className="sm:col-span-2">
+                  <Textarea label={f.label} name={f.name} defaultValue={value as string | null} maxLength={f.max} rows={5} />
+                </div>
+              );
+            }
+            if (f.kind === "select") {
+              return (
+                <div key={f.name} className={f.half ? "flex flex-col gap-1.5" : "flex flex-col gap-1.5 sm:col-span-2"}>
+                  <label htmlFor={`${section}-${f.name}`} className="text-sm font-medium text-ink-2">
+                    {f.label}
+                  </label>
+                  <select
+                    id={`${section}-${f.name}`}
+                    name={f.name}
+                    defaultValue={v(value as string) || f.options[0].key}
+                    className="h-11 rounded-lg border border-line-strong bg-white px-3 text-base focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none sm:text-[15px]"
+                  >
+                    {f.options.map((o) => (
+                      <option key={o.key} value={o.key}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              );
+            }
+            const disabled = section === "experience" && f.name === "end_date" && current;
+            return (
+              <div key={f.name} className={f.half ? "" : "sm:col-span-2"}>
+                <Input
+                  label={label}
+                  name={f.name}
+                  type={f.kind === "month" ? "month" : f.kind === "url" ? "url" : "text"}
+                  inputMode={f.kind === "year" ? "numeric" : f.kind === "url" ? "url" : undefined}
+                  maxLength={f.kind === "year" ? 4 : f.max}
+                  placeholder={f.kind === "year" ? "YYYY" : f.placeholder}
+                  defaultValue={f.kind === "month" ? toMonth(value as string | null) : v(value as string | number | null)}
+                  disabled={disabled}
+                  className="w-full disabled:bg-canvas disabled:text-subtle"
+                />
+              </div>
+            );
+          })}
+        </div>
+      </SheetBody>
+      <SaveBar
+        state={state}
+        pending={pending}
+        saved={{ title: item ? `${noun} updated` : `${noun} added`, message: `Your ${t.title.toLowerCase()} section is updated.` }}
+        extra={item ? <DeleteItem section={section} id={item.id} noun={t.one} /> : undefined}
+      />
     </form>
+  );
+}
+
+/** Two taps to delete, so nothing is removed by accident. */
+function DeleteItem({ section, id, noun }: { section: SectionKey; id: string; noun: string }) {
+  const edit = useEdit();
+  const ui = useAppUI();
+  const [confirming, setConfirming] = useState(false);
+  const [pending, start] = useTransition();
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      loading={pending}
+      onClick={() => {
+        if (!confirming) return setConfirming(true);
+        start(async () => {
+          const fd = new FormData();
+          fd.set("section", section);
+          fd.set("id", id);
+          await deleteItem(fd);
+          const msg = { title: "Removed", message: `The ${noun} was removed from your profile.` };
+          if (edit) edit.done(msg);
+          else ui.saved(msg);
+        });
+      }}
+      onBlur={() => setConfirming(false)}
+      className="rounded-full text-danger hover:bg-danger-soft"
+    >
+      {confirming ? "Tap again to delete" : "Delete"}
+    </Button>
   );
 }

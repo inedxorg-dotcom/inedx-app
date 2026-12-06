@@ -6,6 +6,7 @@ import { SITE } from "@/lib/site";
 import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
 import { SetPasswordForm } from "@/components/app/set-password-form";
+import { HelpAndTourRows } from "@/components/app/app-actions";
 import {
   ChevronRight,
   DocIcon,
@@ -36,7 +37,7 @@ export default async function AccountPage() {
             {profile.is_verified && <VerifiedTick />}
           </div>
           <p className="truncate text-sm text-muted">{profile.email}</p>
-          <p className="mt-1 inline-flex rounded-full bg-teal-soft px-2 py-0.5 text-xs font-semibold text-teal-text">Lifetime member</p>
+          <p className="mt-1 inline-flex rounded-full bg-teal-soft px-2 py-0.5 text-xs font-semibold text-teal-text">Active member</p>
         </div>
         <ChevronRight className="size-5 shrink-0 text-subtle" />
       </Link>
@@ -72,6 +73,7 @@ export default async function AccountPage() {
       </Group>
 
       <Group title="Help & legal">
+        <HelpAndTourRows />
         <Row href="/contact" icon={<HelpIcon />} label="Contact support" hint={SITE.supportEmail} />
         <Row href="/terms" icon={<DocIcon />} label="Terms of Service" />
         <Row href="/privacy" icon={<ShieldIcon />} label="Privacy Policy" />

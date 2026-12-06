@@ -39,9 +39,9 @@ export default function TermsPage() {
       <h2>3. Expert membership and payment</h2>
       <ul>
         <li>
-          To activate an Expert account you pay a one-time membership fee of <strong>₹{SITE.membershipFeeInr}</strong>{" "}
-          (inclusive of any applicable taxes). The fee gives lifetime access to Expert features as they exist on the
-          Platform. There are no renewal charges.
+          To activate an Expert account you pay a membership fee of <strong>₹{SITE.membershipFeeInr}</strong>{" "}
+          (inclusive of any applicable taxes). The fee gives access to Expert features as they exist on the
+          Platform.
         </li>
         <li>Payments are processed securely by Razorpay. We do not see or store your card, UPI or bank details.</li>
         <li>

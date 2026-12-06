@@ -67,7 +67,7 @@ export function TagInput({
           onBlur={() => add(draft)}
           placeholder={tags.length >= max ? "" : placeholder}
           disabled={tags.length >= max}
-          className="h-8 min-w-[140px] flex-1 bg-transparent px-1.5 text-[15px] text-ink placeholder:text-subtle focus:outline-none"
+          className="h-8 min-w-[140px] flex-1 bg-transparent px-1.5 text-base text-ink sm:text-[15px] placeholder:text-subtle focus:outline-none"
         />
       </div>
       <p className="text-sm text-muted">

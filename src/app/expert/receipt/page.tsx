@@ -72,7 +72,7 @@ export default async function ReceiptPage() {
           </thead>
           <tbody>
             <tr className="border-b border-line">
-              <td className="py-3">InEdX expert membership (one-time, lifetime)</td>
+              <td className="py-3">InEdX expert membership</td>
               <td className="py-3 text-right">{amount}</td>
             </tr>
             <tr>

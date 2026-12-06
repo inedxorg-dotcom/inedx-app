@@ -12,9 +12,9 @@ import { cn } from "@/lib/cn";
 export const metadata: Metadata = { title: "Home" };
 
 const TIPS = [
-  ["Be specific about what you teach", "\"Cloud security for final-year B.Tech\" gets more invitations than \"Cloud\"."],
+  ["Be specific about what you teach", "\"Cloud security for final-year B.Tech\" tells an institution far more than \"Cloud\"."],
   ["Show proof of teaching", "Add past guest lectures, workshops or FDPs under Highlights."],
-  ["Say how you like to engage", "Pick lectures, workshops, mentoring and online or in-person in Teaching."],
+  ["Say how you like to work", "Pick lectures, workshops, mentoring, and online or in person, under Teaching."],
 ];
 
 export default async function ExpertHome() {
@@ -43,7 +43,7 @@ export default async function ExpertHome() {
           <dl className="border-t border-line text-sm">
             <Stat label="Profile strength" value={`${strength.score}%`} />
             <Stat label="Visibility" value={expert.is_public ? "Public" : "Hidden"} />
-            <Stat label="Blue tick" value={profile.is_verified ? "Verified" : "Pending"} />
+            <Stat label="Blue tick" value={profile.is_verified ? "Verified" : "Not yet"} />
           </dl>
         </div>
       </aside>
@@ -61,14 +61,14 @@ export default async function ExpertHome() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-semibold text-ink">Fill your profile from your resume</span>
-              <span className="block text-sm text-ink-2">AI does the typing in about 20 seconds.</span>
+              <span className="block text-sm text-ink-2">AI does the typing. You check everything before it&apos;s added.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-brand" />
           </Link>
         )}
 
         {todo.length > 0 ? (
-          <Card>
+          <Card tour="home-next">
             <div className="p-4 pb-3 sm:p-5 sm:pb-4">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-base font-semibold text-ink">Complete your profile</h2>
@@ -77,7 +77,7 @@ export default async function ExpertHome() {
               <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-line">
                 <div className="h-full rounded-full bg-brand" style={{ width: `${strength.score}%` }} />
               </div>
-              <p className="mt-2 text-sm text-muted">Complete profiles get invited first.</p>
+              <p className="mt-2 text-sm text-muted">A complete profile shows institutions exactly what you offer.</p>
             </div>
             <ul className="border-t border-line">
               {todo.slice(0, 3).map((i) => (
@@ -93,13 +93,13 @@ export default async function ExpertHome() {
             </ul>
           </Card>
         ) : (
-          <Card className="flex items-center gap-3.5 p-4 sm:p-5">
+          <Card tour="home-next" className="flex items-center gap-3.5 p-4 sm:p-5">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-soft text-teal">
               <SparkIcon className="size-5" />
             </span>
             <div className="min-w-0">
               <h2 className="text-[15px] font-semibold text-ink">All-star profile</h2>
-              <p className="text-sm text-muted">Complete and ready for institutions.</p>
+              <p className="text-sm text-muted">Every section is filled in.</p>
             </div>
             <CheckCircle className="ml-auto size-6 shrink-0 text-teal" />
           </Card>
@@ -115,7 +115,7 @@ export default async function ExpertHome() {
               <BriefcaseIcon className="size-5" />
             </span>
             <p className="text-sm leading-relaxed text-ink-2">
-              No invitations yet. We&apos;re onboarding verified institutions. You&apos;ll be notified here and by email.
+              Requests from institutions aren&apos;t open yet. We&apos;re verifying institutions first, and requests will appear here when they open.
             </p>
           </div>
         </Card>
@@ -154,7 +154,7 @@ export default async function ExpertHome() {
         )}
 
         <Card className="p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-ink">Tips to get invited</h2>
+          <h2 className="text-base font-semibold text-ink">Tips for a strong profile</h2>
           <ul className="mt-3 flex flex-col gap-3.5">
             {TIPS.map(([t, d], i) => (
               <li key={t} className="flex gap-3">
@@ -169,7 +169,7 @@ export default async function ExpertHome() {
         </Card>
 
         <p className="pb-2 text-center text-xs text-subtle">
-          Lifetime member ·{" "}
+          Active member ·{" "}
           <Link href="/expert/receipt" className="font-medium text-brand">
             View receipt
           </Link>
@@ -179,8 +179,12 @@ export default async function ExpertHome() {
   );
 }
 
-function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <section className={cn("overflow-hidden rounded-2xl border border-line bg-white", className)}>{children}</section>;
+function Card({ className, tour, children }: { className?: string; tour?: string; children: React.ReactNode }) {
+  return (
+    <section data-tour={tour} className={cn("overflow-hidden rounded-2xl border border-line bg-white", className)}>
+      {children}
+    </section>
+  );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

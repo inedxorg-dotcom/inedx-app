@@ -28,7 +28,7 @@ const FAQ = [
   },
   {
     q: "What does the ₹299 cover?",
-    a: "A lifetime expert membership: your professional profile, AI-assisted setup from your resume, a shareable public profile link, and invitations from verified institutions. There are no renewals and no commission on your fees.",
+    a: "Your expert membership: your professional profile, AI-assisted setup from your resume, a shareable public profile link, and invitations from verified institutions. We take no commission on your fees.",
   },
   {
     q: "Is it free for institutions?",
@@ -139,8 +139,8 @@ export default async function Landing() {
                 {[
                   ["Set up in minutes", "Upload your resume or LinkedIn PDF and AI fills in your profile. You review everything."],
                   ["Your own profile link", "A polished public page to share on LinkedIn and in your email signature."],
-                  ["Privacy by default", "Phone and email stay hidden until you accept an introduction."],
-                  ["Keep 100% of your fee", "You agree fees directly with the institution. No commission, ever."],
+                  ["Privacy by default", "Your phone and email are never shown on your public profile."],
+                  ["Keep 100% of your fee", "You agree fees directly with the institution. InEdX takes no commission."],
                 ].map(([t, b]) => (
                   <li key={t} className="flex gap-3">
                     <span className="mt-0.5">
@@ -228,12 +228,12 @@ export default async function Landing() {
         {/* ---------------------------------------------------------- Pricing */}
         <section id="pricing" className="scroll-mt-16 border-y border-line bg-canvas">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
-            <SectionHead eyebrow="Pricing" title="Simple and transparent" body="No subscriptions. No commission. No surprises." />
+            <SectionHead eyebrow="Pricing" title="Simple and transparent" body="No commission. No surprises." />
             <div className="mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
               <PriceCard
                 label="Experts"
                 price={`₹${SITE.membershipFeeInr}`}
-                note="one time · lifetime membership"
+                note="expert membership"
                 features={[
                   "Professional expert profile",
                   "AI profile setup from your resume",

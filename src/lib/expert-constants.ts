@@ -1,6 +1,6 @@
 // Safe to import from client components (no server code here).
 
-export const MEMBERSHIP_FEE_PAISE = 29900; // ₹299, one time
+export const MEMBERSHIP_FEE_PAISE = 29900; // ₹299
 
 export const ENGAGEMENT_TYPES = [
   { key: "guest_lecture", label: "Guest lectures" },

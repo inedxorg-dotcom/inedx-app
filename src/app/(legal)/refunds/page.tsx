@@ -7,12 +7,11 @@ export const metadata: Metadata = { title: "Cancellation & Refund Policy", alter
 export default function RefundsPage() {
   const fee = `₹${SITE.membershipFeeInr}`;
   return (
-    <LegalPage title="Cancellation & Refund Policy" intro="Clear rules for the one-time expert membership fee.">
+    <LegalPage title="Cancellation & Refund Policy" intro="Clear rules for the expert membership fee.">
       <h2>1. What you pay for</h2>
       <p>
-        InEdX charges Experts a one-time membership fee of <strong>{fee}</strong> (inclusive of any applicable taxes).
-        It activates lifetime access to Expert features. There are no subscriptions or renewals. Institution accounts
-        are free.
+        InEdX charges Experts a membership fee of <strong>{fee}</strong> (inclusive of any applicable taxes).
+        It activates access to Expert features. Institution accounts are free.
       </p>
       <p>
         Payments are processed securely by Razorpay. On your bank, card or UPI statement the payment may appear under
@@ -22,8 +21,7 @@ export default function RefundsPage() {
 
       <h2>2. Cancellation</h2>
       <p>
-        Because membership is a one-time purchase, there is nothing to cancel on a recurring basis. You can close your
-        account at any time by writing to <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.
+        We do not charge your card, UPI or bank account automatically. You can close your account at any time by writing to <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.
       </p>
 
       <h2>3. Refunds</h2>

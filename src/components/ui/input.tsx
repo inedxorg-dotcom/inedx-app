@@ -28,7 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "h-11 rounded-lg border bg-white px-3.5 text-[15px] text-ink placeholder:text-subtle",
+          "h-11 rounded-lg border bg-white px-3.5 text-base text-ink placeholder:text-subtle sm:text-[15px]",
           "transition-colors focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10",
           error ? "border-danger" : "border-line-strong",
           className,
