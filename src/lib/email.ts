@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE } from "@/lib/site";
+import { reportError } from "@/lib/alerts";
 
 const FROM = "InEdX <noreply@inedx.org>";
 
@@ -34,12 +35,16 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
       cache: "no-store",
     });
     if (!res.ok) {
-      console.error("sendEmail failed", res.status, await res.text().catch(() => ""));
+      const body = await res.text().catch(() => "");
+      // 409 = Resend already sent this exact email (idempotency): not a problem.
+      if (res.status !== 409) {
+        await reportError({ where: "Email to a user failed to send", error: `Resend ${res.status}: ${body.slice(0, 300)}`, details: { Subject: opts.subject } });
+      }
       return false;
     }
     return true;
   } catch (e) {
-    console.error("sendEmail error", e);
+    await reportError({ where: "Email to a user failed to send", error: e, details: { Subject: opts.subject } });
     return false;
   }
 }

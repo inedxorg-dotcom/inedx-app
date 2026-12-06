@@ -7,6 +7,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireExpert, type ResumeDraft } from "@/lib/expert";
 import { readResume } from "@/lib/resume-ai";
+import { reportError } from "@/lib/alerts";
 
 export type ActionState = { error: string | null; ok?: boolean; at?: number };
 
@@ -118,7 +119,7 @@ export async function processResume(path: string): Promise<ActionState> {
       return fail("Please upload a PDF or Word (.docx) file.");
     }
   } catch (e) {
-    console.error("processResume", e);
+    await reportError({ where: "Resume reading (AI) failed", error: e });
     return fail("We couldn't read this resume automatically. You can fill your profile yourself instead.");
   }
 

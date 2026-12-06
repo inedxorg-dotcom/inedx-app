@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { reportError } from "@/lib/alerts";
 import { getSession } from "@/lib/auth";
 import { MEMBERSHIP_FEE_PAISE } from "@/lib/expert";
 import { createRazorpayOrder, razorpayKeyId } from "@/lib/razorpay";
@@ -48,7 +49,7 @@ export async function POST() {
       email: profile.email,
     });
   } catch (e) {
-    console.error("payments/order", e);
+    await reportError({ where: "Payment could not start (Razorpay order)", error: e, details: { "User id": user.id } });
     return NextResponse.json({ error: "We couldn't start the payment. Please try again." }, { status: 500 });
   }
 }

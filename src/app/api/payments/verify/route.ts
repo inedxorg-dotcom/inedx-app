@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { verifyCheckoutSignature } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendWelcomeEmail } from "@/lib/email";
+import { reportError } from "@/lib/alerts";
 
 const bodySchema = z.object({
   orderId: z.string().min(1).max(64),
@@ -21,6 +22,11 @@ export async function POST(request: Request) {
   const { orderId, paymentId, signature } = parsed.data;
 
   if (!verifyCheckoutSignature(orderId, paymentId, signature)) {
+    await reportError({
+      where: "Payment check failed (signature did not match)",
+      error: "Razorpay checkout signature mismatch",
+      details: { Order: orderId, Payment: paymentId, "User id": user.id },
+    });
     return NextResponse.json({ error: "We couldn't verify this payment." }, { status: 400 });
   }
 
@@ -40,7 +46,11 @@ export async function POST(request: Request) {
     p_raw: { source: "checkout" },
   });
   if (error) {
-    console.error("payments/verify", error);
+    await reportError({
+      where: "PAID BUT NOT ACTIVATED (checkout)",
+      error,
+      details: { Order: orderId, Payment: paymentId, "User id": user.id, "What to do": "Activate this expert from the admin console" },
+    });
     return NextResponse.json({ error: "Payment received, but activation failed. Contact support." }, { status: 500 });
   }
 
