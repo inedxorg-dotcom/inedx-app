@@ -211,3 +211,123 @@ export function welcomeEmail(d: {
 
   return { subject, html, text };
 }
+
+// ---------------------------------------------------------------------
+// Blue tick: "You're verified"
+// ---------------------------------------------------------------------
+
+/**
+ * Sent when an admin gives an expert the blue tick. Only the first time ever:
+ * if the tick was given before (and later removed), we don't email again.
+ */
+export async function sendVerifiedEmail(profileId: string) {
+  try {
+    const admin = createAdminClient();
+    const [{ data: person }, { data: expert }, { count }] = await Promise.all([
+      admin.from("profiles").select("email, full_name, role, is_verified").eq("id", profileId).maybeSingle(),
+      admin.from("expert_profiles").select("slug, is_public").eq("profile_id", profileId).maybeSingle(),
+      admin
+        .from("audit_log")
+        .select("id", { count: "exact", head: true })
+        .eq("action", "profile.verified")
+        .eq("target_id", profileId),
+    ]);
+    if (!person?.email || !person.is_verified || person.role !== "expert") return;
+    if ((count ?? 0) > 1) return; // ticked before: already told them once
+
+    const { subject, html, text } = verifiedEmail({
+      name: person.full_name,
+      publicPath: expert?.is_public && expert.slug ? `/e/${expert.slug}` : null,
+    });
+    await sendEmail({ to: person.email, subject, html, text, idempotencyKey: `verified-${profileId}` });
+  } catch (e) {
+    console.error("sendVerifiedEmail", e);
+  }
+}
+
+const TICK_SVG_ROW = (url: string) =>
+  `<img src="${url}/brand/verified-tick.png" width="56" height="56" alt="Verified" style="display:block;border:0;width:56px;height:56px;">`;
+
+export function verifiedEmail(d: { name: string | null; publicPath: string | null }) {
+  const url = siteUrl();
+  const first = d.name?.trim().split(/\s+/)[0];
+  const hello = first ? `You're verified, ${esc(first)}` : "You're verified";
+  const subject = "You're verified on InEdX ✓";
+  const cta = d.publicPath
+    ? { href: `${url}${d.publicPath}`, label: "See your verified profile" }
+    : { href: `${url}/expert/profile#link`, label: "Make your profile public" };
+
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background:#f3f5f9;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#101828;">
+    <div style="display:none;max-height:0;overflow:hidden;">Our team reviewed your profile and added the InEdX blue tick.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f9;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #eaecf0;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="padding:28px 32px 0;">
+                <img src="${url}/brand/inedx-logo.png" width="124" height="32" alt="InEdX" style="display:block;border:0;height:32px;width:124px;">
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:32px 32px 8px;">
+                ${TICK_SVG_ROW(url)}
+                <h1 style="margin:18px 0 10px;font-size:24px;line-height:1.3;font-weight:700;color:#101828;">${hello}</h1>
+                <p style="margin:0;font-size:16px;line-height:1.6;color:#475467;">
+                  Our team has reviewed your profile and added the InEdX blue tick. It now appears next to your name
+                  on your InEdX profile, so institutions can see that we've checked who you are.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:22px 32px 4px;">
+                <a href="${cta.href}" style="display:inline-block;background:#203fbe;color:#ffffff;text-decoration:none;font-size:16px;font-weight:600;padding:13px 26px;border-radius:999px;">${cta.label}</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:22px 32px 8px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f9;border-radius:12px;">
+                  <tr><td style="padding:16px 18px;font-size:14px;line-height:1.6;color:#475467;">
+                    <strong style="color:#101828;">Tip:</strong> add your InEdX profile link to LinkedIn and your email signature, so people can see your verified profile.
+                    ${d.publicPath ? "" : "<br><br>Your profile is hidden right now. Make it public so others can see your blue tick."}
+                  </td></tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 32px 28px;font-size:14px;line-height:1.6;color:#475467;">
+                Questions? Just reply to this email or write to <a href="mailto:${SITE.supportEmail}" style="color:#203fbe;">${SITE.supportEmail}</a>.
+                <br>Team InEdX
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px;border-top:1px solid #eaecf0;font-size:12px;line-height:1.6;color:#98a2b3;">
+                InEdX · ${esc(SITE.tagline)}<br>
+                You're receiving this because you have an InEdX expert account.
+                <a href="${url}/privacy" style="color:#98a2b3;">Privacy</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  const text = [
+    `${first ? `You're verified, ${first}` : "You're verified"}!`,
+    "",
+    "Our team has reviewed your profile and added the InEdX blue tick. It now appears next to your name on your InEdX profile, so institutions can see that we've checked who you are.",
+    "",
+    `${cta.label}: ${cta.href}`,
+    "",
+    "Tip: add your InEdX profile link to LinkedIn and your email signature.",
+    ...(d.publicPath ? [] : ["Your profile is hidden right now. Make it public so others can see your blue tick."]),
+    "",
+    `Questions? Reply to this email or write to ${SITE.supportEmail}.`,
+    "Team InEdX",
+  ].join("\n");
+
+  return { subject, html, text };
+}

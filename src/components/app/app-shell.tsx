@@ -11,6 +11,8 @@ import { HelpSheet } from "@/components/app/help";
 import { Tour, type TourStep } from "@/components/app/tour";
 import { DownloadIcon, InstallButton, useInstall } from "@/components/app/install";
 import { cn } from "@/lib/cn";
+import { Dialog } from "@/components/ui/dialog";
+import { ShareProfileButton } from "@/components/expert/share-profile";
 import {
   BriefcaseIcon,
   EyeIcon,
@@ -226,9 +228,81 @@ export function AppShell({
         )}
       </div>
 
+      {variant === "expert" && paid && verified && (
+        <VerifiedCelebration userId={userId} tourKey={tourKey} blocked={tourOpen || helpOpen} publicHref={publicHref} name={displayName} />
+      )}
       <HelpSheet open={helpOpen} onClose={() => setHelpOpen(false)} variant={variant} onStartTour={startTour} />
       <Tour steps={steps} open={tourOpen} onClose={closeTour} />
     </AppUIProvider>
+  );
+}
+
+/** One-time "You're verified" message, the first time an expert opens the app after getting the blue tick. */
+function VerifiedCelebration({
+  userId,
+  tourKey,
+  blocked,
+  publicHref,
+  name,
+}: {
+  userId: string;
+  tourKey: string;
+  blocked: boolean;
+  publicHref: string | null;
+  name: string;
+}) {
+  const key = `inedx-verified-seen:${userId}`;
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (blocked) return;
+    try {
+      if (localStorage.getItem(key)) return;
+      if (!localStorage.getItem(tourKey)) return; // first visit: let the tour go first
+    } catch {
+      return;
+    }
+    const t = setTimeout(() => setOpen(true), 700);
+    return () => clearTimeout(t);
+  }, [blocked, key, tourKey]);
+
+  const close = () => {
+    setOpen(false);
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      /* ignore */
+    }
+  };
+
+  return (
+    <Dialog open={open} onClose={close} label="You're verified">
+      <div className="flex flex-col items-center px-6 pt-8 pb-2 text-center">
+        <span className="animate-pop flex size-20 items-center justify-center rounded-full bg-brand-soft">
+          <VerifiedTick size={52} />
+        </span>
+        <h2 className="mt-4 text-xl font-semibold tracking-tight text-ink">You&apos;re verified!</h2>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-muted">
+          Our team reviewed your profile and added the InEdX blue tick. It now shows next to your name.
+        </p>
+      </div>
+      <div className="flex flex-col gap-2 px-6 pt-4 pb-6">
+        {publicHref ? (
+          <ShareProfileButton path={publicHref} name={name} label="Share your profile" className="h-11 w-full" />
+        ) : (
+          <Link
+            href="/expert/profile#link"
+            onClick={close}
+            className="flex h-11 items-center justify-center rounded-full bg-brand text-[15px] font-semibold text-white hover:bg-brand-hover"
+          >
+            Make your profile public
+          </Link>
+        )}
+        <button type="button" autoFocus onClick={close} className="h-11 rounded-full text-[15px] font-semibold text-ink-2 hover:bg-canvas">
+          Done
+        </button>
+      </div>
+    </Dialog>
   );
 }
 

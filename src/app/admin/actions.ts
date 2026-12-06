@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { sendVerifiedEmail } from "@/lib/email";
 
 function str(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
@@ -15,11 +17,11 @@ async function run(fn: string, args: Record<string, unknown>, paths: string[]) {
 }
 
 export async function setVerified(form: FormData) {
-  await run(
-    "admin_set_verified",
-    { p_profile: str(form, "profileId"), p_value: str(form, "value") === "true" },
-    ["/admin/members", "/admin/experts", "/admin"],
-  );
+  const profileId = str(form, "profileId");
+  const value = str(form, "value") === "true";
+  await run("admin_set_verified", { p_profile: profileId, p_value: value }, ["/admin/members", "/admin/experts", "/admin"]);
+  // Tell the expert, only when the tick is given (never when removed). Sent after the page responds.
+  if (value) after(() => sendVerifiedEmail(profileId));
 }
 
 export async function setStatus(form: FormData) {

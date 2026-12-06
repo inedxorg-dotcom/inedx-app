@@ -33,3 +33,21 @@ describe("welcome email", () => {
     expect(e.html.toLowerCase()).not.toMatch(/lifetime|one-time|one time|renewal/);
   });
 });
+
+describe("verified email", async () => {
+  const { verifiedEmail } = await import("@/lib/email");
+
+  it("congratulates by name and links to the public profile", () => {
+    const e = verifiedEmail({ name: "Priya Sharma", publicPath: "/e/priya-sharma" });
+    expect(e.subject).toContain("verified");
+    expect(e.html).toContain("You're verified, Priya");
+    expect(e.html).toContain("/e/priya-sharma");
+    expect(e.html).not.toContain("Your profile is hidden");
+  });
+
+  it("asks hidden profiles to go public instead", () => {
+    const e = verifiedEmail({ name: null, publicPath: null });
+    expect(e.html).toContain("/expert/profile#link");
+    expect(e.html).toContain("Your profile is hidden");
+  });
+});
