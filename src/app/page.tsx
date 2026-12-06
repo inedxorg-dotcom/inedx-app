@@ -5,6 +5,10 @@ import { SITE } from "@/lib/site";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { CookieNotice } from "@/components/marketing/cookie-notice";
+import { loadPublicExpert } from "@/components/expert/public-profile";
+import { Avatar } from "@/components/ui/avatar";
+import { VerifiedTick } from "@/components/ui/badge";
+import { displayName } from "@/lib/names";
 
 export const metadata: Metadata = {
   title: { absolute: "InEdX · Verified industry experts for universities, colleges and educational institutions" },
@@ -65,24 +69,24 @@ export default async function Landing() {
                 <span className="size-1.5 rounded-full bg-teal" aria-hidden="true" />
                 Now onboarding founding experts
               </span>
-              <h1 className="text-[40px] leading-[1.08] font-bold tracking-tight text-ink sm:text-5xl lg:text-[58px]">
+              <h1 className="text-[40px] leading-[1.05] font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[56px]">
                 Industry experts, <span className="text-brand">in every classroom.</span>
               </h1>
               <p className="max-w-xl text-lg leading-relaxed text-muted">
-                InEdX connects universities, colleges and educational institutions with verified professionals for guest lectures, workshops,
-                faculty development and mentoring.
+                Verified professionals for guest lectures, workshops, FDPs and mentoring at universities, colleges and
+                educational institutions across India.
               </p>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 <Link
                   href={user ? "/home" : "/signup?as=expert"}
-                  className="h-12 rounded-lg bg-brand px-6 text-center text-base font-semibold leading-[48px] text-white shadow-sm hover:bg-brand-hover"
+                  className="h-12 rounded-full bg-brand px-6 text-center text-base font-semibold leading-[48px] text-white shadow-sm hover:bg-brand-hover"
                 >
                   {user ? "Go to your account" : "Join as an expert"}
                 </Link>
                 {!user && (
                   <Link
                     href="/signup?as=institution"
-                    className="h-12 rounded-lg border border-line-strong bg-white px-6 text-center text-base font-semibold leading-[46px] text-ink hover:bg-canvas"
+                    className="h-12 rounded-full border border-line-strong bg-white px-6 text-center text-base font-semibold leading-[46px] text-ink hover:bg-canvas"
                   >
                     I represent an institution
                   </Link>
@@ -101,6 +105,8 @@ export default async function Landing() {
           </div>
         </section>
 
+        <FeaturedExperts />
+
         {/* ---------------------------------------------------------- Engagements */}
         <section className="border-y border-line bg-canvas">
           <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
@@ -111,12 +117,10 @@ export default async function Landing() {
             />
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {ENGAGEMENTS.map((e, i) => (
-                <div key={e.title} className="flex gap-4 rounded-card border border-line bg-white p-5 shadow-card">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                <div key={e.title} className="surface flex flex-col gap-1 p-6">
+                  <span aria-hidden="true" className={i % 2 ? "mb-3 h-1 w-8 rounded-full bg-teal" : "mb-3 h-1 w-8 rounded-full bg-brand"} />
                   <div>
-                    <h3 className="font-semibold text-ink">{e.title}</h3>
+                    <h3 className="text-lg font-bold tracking-tight text-ink">{e.title}</h3>
                     <p className="mt-1 text-[15px] leading-relaxed text-muted">{e.body}</p>
                   </div>
                 </div>
@@ -182,7 +186,7 @@ export default async function Landing() {
                 {!user && (
                   <Link
                     href="/signup?as=institution"
-                    className="mt-2 h-12 w-full rounded-lg bg-white px-6 text-center text-base font-semibold leading-[48px] text-navy hover:bg-brand-soft sm:w-fit"
+                    className="mt-2 h-12 w-full rounded-full bg-white px-6 text-center text-base font-semibold leading-[48px] text-navy hover:bg-brand-soft sm:w-fit"
                   >
                     Register your institution, free
                   </Link>
@@ -215,7 +219,7 @@ export default async function Landing() {
                 ["Get discovered", "Verified institutions find you by expertise and send requests for sessions."],
                 ["Accept and teach", "Accept the requests you like. Contact details are shared, and you agree the details directly."],
               ].map(([t, b], i) => (
-                <li key={t} className="relative flex flex-col gap-3 rounded-card border border-line bg-white p-6 shadow-card">
+                <li key={t} className="surface relative flex flex-col gap-3 p-6">
                   <span className="flex size-10 items-center justify-center rounded-full bg-navy text-base font-bold text-white">{i + 1}</span>
                   <h3 className="text-lg font-semibold text-ink">{t}</h3>
                   <p className="text-[15px] leading-relaxed text-muted">{b}</p>
@@ -275,7 +279,7 @@ export default async function Landing() {
         <section id="faq" className="scroll-mt-16">
           <div className="mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
             <SectionHead eyebrow="FAQ" title="Questions, answered" />
-            <div className="mt-10 divide-y divide-line rounded-card border border-line bg-white">
+            <div className="surface mt-10 divide-y divide-line">
               {FAQ.map((f) => (
                 <details key={f.q} className="group px-5 sm:px-6 [&_summary::-webkit-details-marker]:hidden">
                   <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 text-base font-semibold text-ink">
@@ -307,7 +311,7 @@ export default async function Landing() {
                 <p className="text-lg text-white/80">Join India&apos;s growing network of industry experts teaching the next generation.</p>
                 <Link
                   href="/signup?as=expert"
-                  className="h-12 w-full rounded-lg bg-white px-7 text-base font-semibold leading-[48px] text-brand hover:bg-brand-soft sm:w-auto"
+                  className="h-12 w-full rounded-full bg-white px-7 text-base font-semibold leading-[48px] text-brand hover:bg-brand-soft sm:w-auto"
                 >
                   Join as an expert, ₹{SITE.membershipFeeInr} once
                 </Link>
@@ -324,6 +328,42 @@ export default async function Landing() {
 }
 
 // ------------------------------------------------------------------------------------------------
+
+/** Real founding experts who agreed to be featured (SITE.featuredExperts). Hidden when there are none. */
+async function FeaturedExperts() {
+  const slugs = SITE.featuredExperts.slice(0, 6);
+  if (slugs.length === 0) return null;
+  const experts = (await Promise.all(slugs.map((s) => loadPublicExpert(s)))).filter((e) => e !== null);
+  if (experts.length === 0) return null;
+  return (
+    <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-20">
+      <SectionHead eyebrow="Founding experts" title="Meet some of our experts" />
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {experts.map((e) => (
+          <li key={e.slug}>
+            <Link href={`/e/${e.slug}`} className="surface flex h-full flex-col items-center p-6 text-center transition hover:shadow-[0_6px_20px_rgb(16_24_40/0.08)]">
+              <Avatar name={e.full_name} email={e.slug} src={e.avatar_url} size={96} />
+              <span className="mt-4 flex items-center gap-1.5 text-lg font-bold tracking-tight text-ink">
+                {displayName(e.full_name)}
+                {e.is_verified && <VerifiedTick size={18} />}
+              </span>
+              {e.headline && <span className="mt-1 line-clamp-2 text-[15px] leading-snug text-muted">{e.headline}</span>}
+              {e.teaching_topics.length > 0 && (
+                <span className="mt-4 flex flex-wrap justify-center gap-1.5">
+                  {e.teaching_topics.slice(0, 2).map((t) => (
+                    <span key={t} className="rounded-full bg-teal-soft px-2.5 py-1 text-[13px] font-medium text-teal-text">
+                      {t}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function SectionHead({
   eyebrow,
@@ -389,7 +429,7 @@ function PriceCard({
       {!hideCta && (
         <Link
           href={cta.href}
-          className={`mt-auto h-12 rounded-lg text-center text-base font-semibold leading-[48px] ${
+          className={`mt-auto h-12 rounded-full text-center text-base font-semibold leading-[48px] ${
             featured ? "bg-brand text-white hover:bg-brand-hover" : "border border-line-strong text-ink hover:bg-canvas"
           }`}
         >

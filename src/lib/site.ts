@@ -25,4 +25,10 @@ export const SITE = {
   statementName: "Ariar Tech",
   membershipFeeInr: 299,
   legalUpdated: "4 December 2026",
-} as const;
+
+  /**
+   * Founding experts shown on the home page, by profile link (inedx.org/e/<this>).
+   * Add only experts who have agreed to be featured. Empty = the section is hidden.
+   */
+  featuredExperts: [] as string[],
+};

@@ -57,15 +57,15 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
         <div className="hidden items-center gap-2 lg:flex">
           <InstallButton className="mr-1" />
           {signedIn ? (
-            <Link href="/home" className="h-10 rounded-lg bg-brand px-4 text-[15px] font-semibold leading-10 text-white hover:bg-brand-hover">
+            <Link href="/home" className="h-10 rounded-full bg-brand px-4 text-[15px] font-semibold leading-10 text-white hover:bg-brand-hover">
               Go to your account
             </Link>
           ) : (
             <>
-              <Link href="/login" className="h-10 rounded-lg px-4 text-[15px] font-semibold leading-10 text-ink hover:bg-canvas">
+              <Link href="/login" className="h-10 rounded-full px-4 text-[15px] font-semibold leading-10 text-ink hover:bg-canvas">
                 Sign in
               </Link>
-              <Link href="/signup?as=expert" className="h-10 rounded-lg bg-brand px-4 text-[15px] font-semibold leading-10 text-white shadow-sm hover:bg-brand-hover">
+              <Link href="/signup?as=expert" className="h-10 rounded-full bg-brand px-4 text-[15px] font-semibold leading-10 text-white shadow-sm hover:bg-brand-hover">
                 Join as an expert
               </Link>
             </>
@@ -104,17 +104,17 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
             ))}
           </nav>
           <div className="mt-auto flex flex-col gap-3 pt-8">
-            <InstallButton label="Get the InEdX app" className="h-12 justify-center rounded-lg text-base" />
+            <InstallButton label="Get the InEdX app" className="h-12 justify-center rounded-full text-base" />
             {signedIn ? (
-              <Link href="/home" className="h-12 rounded-lg bg-brand text-center text-base font-semibold leading-[48px] text-white">
+              <Link href="/home" className="h-12 rounded-full bg-brand text-center text-base font-semibold leading-[48px] text-white">
                 Go to your account
               </Link>
             ) : (
               <>
-                <Link href="/signup?as=expert" className="h-12 rounded-lg bg-brand text-center text-base font-semibold leading-[48px] text-white">
+                <Link href="/signup?as=expert" className="h-12 rounded-full bg-brand text-center text-base font-semibold leading-[48px] text-white">
                   Join as an expert
                 </Link>
-                <Link href="/signup?as=institution" className="h-12 rounded-lg border border-line-strong text-center text-base font-semibold leading-[46px] text-ink">
+                <Link href="/signup?as=institution" className="h-12 rounded-full border border-line-strong text-center text-base font-semibold leading-[46px] text-ink">
                   Register your institution
                 </Link>
                 <Link href="/login" className="py-2 text-center text-[15px] font-semibold text-brand">
