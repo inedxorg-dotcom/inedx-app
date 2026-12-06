@@ -32,6 +32,13 @@
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
 }
 
+/* App surface: a white card lifted by a soft shadow instead of a grey border. */
+@utility surface {
+  background: var(--color-surface);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.07), 0 1px 2px rgb(16 24 40 / 0.04);
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { getSession } from "@/lib/auth";
+import { recordProfileView, visitorKey } from "@/lib/activity";
 import { Logo } from "@/components/brand/logo";
 import { ExpertProfileMain, ExpertWorkDetails, loadPublicExpert } from "@/components/expert/public-profile";
 import { displayName, firstName } from "@/lib/names";
@@ -31,6 +34,12 @@ export default async function PublicProfile({ params }: { params: Promise<{ slug
   const e = await loadPublicExpert(slug.toLowerCase());
   if (!e) notFound();
 
+  // Count the visit for the expert's activity feed (after the page is sent).
+  const key = await visitorKey();
+  if (key) {
+    const { user } = await getSession();
+    after(() => recordProfileView({ slug: e.slug, viewerKey: key, source: "public", viewerUserId: user?.id }));
+  }
 
   return (
     <div className="min-h-dvh bg-white">

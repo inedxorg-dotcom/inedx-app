@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { after } from "next/server";
 import { requireActiveInstitution } from "@/lib/institution";
+import { recordSearchAppearances } from "@/lib/activity";
 import { getOpenRequests, getTeamLists, listsFor } from "@/lib/institution-data";
 import { createClient } from "@/lib/supabase/server";
 import { ENGAGEMENT_TYPES, labelFor } from "@/lib/expert-constants";
@@ -17,7 +19,7 @@ type Raw = { [K in keyof Params]?: string | string[] };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export default async function FindExperts({ searchParams }: { searchParams: Promise<Raw> }) {
-  await requireActiveInstitution();
+  const ctx = await requireActiveInstitution();
   const raw = await searchParams;
   const sp = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, one(v)])) as Params;
   const q = (sp.q ?? "").trim().slice(0, 100);
@@ -48,6 +50,12 @@ export default async function FindExperts({ searchParams }: { searchParams: Prom
   const total = rows[0]?.total ?? 0;
   const opts = (options ?? {}) as { industries?: string[]; cities?: string[] };
   const filtered = Boolean(q || type || mode || city || industry || verified);
+  // Experts see "you appeared in a search for …" in their feed.
+  if (rows.length > 0) {
+    const label = q || (type ? labelFor(ENGAGEMENT_TYPES, type) : "") || industry || city;
+    const ids = rows.map((r) => r.profile_id);
+    after(() => recordSearchAppearances(ctx.institution.id, label, ids));
+  }
   const activeCount = [type, mode, city, industry, verified ? "1" : ""].filter(Boolean).length;
 
   const link = (patch: Partial<Params>) => {

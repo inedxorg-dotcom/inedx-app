@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { recordProfileView, visitorKey } from "@/lib/activity";
 import { requireActiveInstitution } from "@/lib/institution";
 import { getOpenRequests, getTeamLists, listsFor } from "@/lib/institution-data";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function InstitutionExpertView({ params }: { params: Promise<{ slug: string }> }) {
-  await requireActiveInstitution();
+  const ctx = await requireActiveInstitution();
   const { slug } = await params;
   const s = slug.toLowerCase();
   const supabase = await createClient();
@@ -29,6 +31,12 @@ export default async function InstitutionExpertView({ params }: { params: Promis
     getOpenRequests(),
   ]);
   if (!e || !id) notFound();
+  if (await visitorKey()) {
+    // The expert sees "a university in Bengaluru viewed your profile", never the name.
+    after(() =>
+      recordProfileView({ slug: s, viewerKey: ctx.institution.id, source: "institution", institutionId: ctx.institution.id, viewerUserId: ctx.profile.id }),
+    );
+  }
   const expertId = String(id);
   const name = displayName(e.full_name) ?? "InEdX expert";
   const first = firstName(e.full_name) ?? "this expert";
