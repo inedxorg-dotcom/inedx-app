@@ -100,11 +100,11 @@ export function PhotoUpload({
       </SheetBody>
       <SheetFooter>
         {edit && (
-          <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full">
+          <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full!">
             Cancel
           </Button>
         )}
-        <Button type="button" loading={busy} onClick={() => inputRef.current?.click()} className="rounded-full">
+        <Button type="button" loading={busy} onClick={() => inputRef.current?.click()} className="rounded-full!">
           {busy ? "Uploading…" : avatarUrl ? "Choose a new photo" : "Upload photo"}
         </Button>
       </SheetFooter>
@@ -569,7 +569,7 @@ function DeleteItem({ section, id, noun }: { section: SectionKey; id: string; no
         });
       }}
       onBlur={() => setConfirming(false)}
-      className="rounded-full text-danger hover:bg-danger-soft"
+      className="rounded-full! text-danger hover:bg-danger-soft"
     >
       {confirming ? "Tap again to delete" : "Delete"}
     </Button>

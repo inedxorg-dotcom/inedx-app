@@ -51,11 +51,11 @@ export function SaveBar({
       )}
       {extra && <div className="mr-auto">{extra}</div>}
       {edit && (
-        <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full">
+        <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full!">
           Cancel
         </Button>
       )}
-      <Button type="submit" loading={pending} className="min-w-24 rounded-full">
+      <Button type="submit" loading={pending} className="min-w-24 rounded-full!">
         {label}
       </Button>
     </SheetFooter>

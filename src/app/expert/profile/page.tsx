@@ -101,20 +101,16 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             </p>
             {role && <p className="mt-1 text-[15px] text-ink-2">{role}</p>}
             {(place || e.industry || e.years_experience != null) && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                 {place && (
                   <span className="inline-flex items-center gap-1">
                     <MapPinIcon className="size-4" />
                     {place}
                   </span>
                 )}
-                {[e.industry, e.years_experience != null ? `${e.years_experience} years experience` : null]
-                  .filter(Boolean)
-                  .map((x) => (
-                    <span key={x} className="before:mr-1.5 before:content-['·'] first:before:hidden">
-                      {x}
-                    </span>
-                  ))}
+                <span>
+                  {[e.industry, e.years_experience != null ? `${e.years_experience} years experience` : null].filter(Boolean).join(" · ")}
+                </span>
               </p>
             )}
 
