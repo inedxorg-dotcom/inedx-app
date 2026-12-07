@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState, useTransition } from "react";
+import { useActionState, useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteItem,
@@ -28,132 +28,73 @@ import { useAppUI } from "@/components/app/app-ui";
 import { InstitutionTextInput } from "@/components/institution/institution-search";
 import { EditPanel, PencilButton, PlusButton, useEdit, useEditPanel } from "@/components/expert/editable";
 import { HeroCover } from "@/components/expert/profile-hero";
+import { ImageCropper, renderCrop, type Crop } from "@/components/ui/image-cropper";
+import { displayName } from "@/lib/names";
 
 const initial: ActionState = { error: null };
 const v = (x: string | number | null | undefined) => (x == null ? "" : String(x));
 const toMonth = (d: string | null | undefined) => (d ? d.slice(0, 7) : "");
 
 // ---------------------------------------------------------------------
-// Photo
+// Photo and cover: choose → adjust → preview → save (like LinkedIn)
 // ---------------------------------------------------------------------
-export function PhotoUpload({
-  userId,
-  name,
-  email,
-  avatarUrl,
-}: {
-  userId: string;
-  name: string | null;
-  email: string;
-  avatarUrl: string | null;
-}) {
+type Who = { userId: string; name: string | null; email: string; avatarUrl: string | null; coverUrl: string | null };
+
+export function PhotoUpload(p: Who) {
+  return <PictureFlow kind="photo" {...p} />;
+}
+
+export function CoverUpload(p: Who) {
+  return <PictureFlow kind="cover" {...p} />;
+}
+
+function PictureFlow({ kind, userId, name, email, avatarUrl, coverUrl }: Who & { kind: "photo" | "cover" }) {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
   const edit = useEdit();
   const ui = useAppUI();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<"start" | "adjust" | "preview">("start");
+  const [src, setSrc] = useState<string | null>(null); // chosen picture
+  const [result, setResult] = useState<{ blob: Blob; url: string } | null>(null); // cropped picture
+  const crop = useRef<{ c: Crop; img: HTMLImageElement } | null>(null);
+  const [busy, setBusy] = useState<"apply" | "save" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function upload(file: File) {
+  const isPhoto = kind === "photo";
+  const current = isPhoto ? avatarUrl : coverUrl;
+  const label = isPhoto ? "photo" : "cover";
+
+
+  const onCrop = useCallback((c: Crop, img: HTMLImageElement) => {
+    crop.current = { c, img };
+  }, []);
+
+  function choose(file: File) {
     setError(null);
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return setError("Use a JPG, PNG or WebP image.");
-    if (file.size > 2 * 1024 * 1024) return setError("The photo must be under 2 MB.");
-    setBusy(true);
-    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const path = `${userId}/avatar-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
-    if (upErr) {
-      setBusy(false);
-      return setError("Upload failed. Check your connection and try again.");
+    if (!file.type.startsWith("image/")) return setError("Choose a picture (JPG, PNG or WebP).");
+    if (file.size > 25 * 1024 * 1024) return setError("That picture is too large. Choose one under 25 MB.");
+    // Free the memory of earlier previews.
+    if (src) URL.revokeObjectURL(src);
+    if (result) URL.revokeObjectURL(result.url);
+    setResult(null);
+    setSrc(URL.createObjectURL(file));
+    setStep("adjust");
+  }
+
+  async function apply() {
+    if (!crop.current) return;
+    setBusy("apply");
+    try {
+      const blob = await renderCrop(crop.current.img, crop.current.c, isPhoto ? 800 : 1600, isPhoto ? "circle" : "rect");
+      if (result) URL.revokeObjectURL(result.url);
+      setResult({ blob, url: URL.createObjectURL(blob) });
+      setStep("preview");
+    } catch {
+      setError("We couldn't prepare that picture. Try another one.");
     }
-    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-    const res = await saveAvatar(data.publicUrl);
-    setBusy(false);
-    if (res.error) return setError(res.error);
-    router.refresh();
-    const msg = { title: "Photo updated", message: "Your new photo is on your profile." };
-    if (edit) edit.done(msg);
-    else ui.saved(msg);
+    setBusy(null);
   }
-
-  return (
-    <>
-      <SheetBody className="items-center py-8 text-center">
-        <Avatar name={name} email={email} src={avatarUrl} size={160} />
-        <p className="max-w-xs text-[15px] text-muted">
-          A clear, friendly headshot helps institutions recognise you. JPG, PNG or WebP, up to 2 MB.
-        </p>
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) upload(f);
-            e.target.value = "";
-          }}
-        />
-      </SheetBody>
-      <SheetFooter>
-        {edit && (
-          <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full!">
-            Cancel
-          </Button>
-        )}
-        <Button type="button" loading={busy} onClick={() => inputRef.current?.click()} className="rounded-full!">
-          {busy ? "Uploading…" : avatarUrl ? "Choose a new photo" : "Upload photo"}
-        </Button>
-      </SheetFooter>
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------
-// Cover photo
-// ---------------------------------------------------------------------
-
-/** Crops a picture to a 4:1 banner (centre) and shrinks it to 1600 × 400 JPEG, in the browser. */
-async function toBanner(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = () => rej(new Error("unreadable"));
-      i.src = url;
-    });
-    const W = 1600;
-    const H = 400;
-    const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-    const sw = W / scale;
-    const sh = H / scale;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("no canvas");
-    ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, W, H);
-    return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", 0.86));
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-export function CoverUpload({ userId, coverUrl }: { userId: string; coverUrl: string | null }) {
-  const supabase = useMemo(() => createClient(), []);
-  const router = useRouter();
-  const edit = useEdit();
-  const ui = useAppUI();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<"upload" | "remove" | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const finish = (msg: { title: string; message: string }) => {
     router.refresh();
@@ -161,29 +102,21 @@ export function CoverUpload({ userId, coverUrl }: { userId: string; coverUrl: st
     else ui.saved(msg);
   };
 
-  async function upload(file: File) {
+  async function save() {
+    if (!result) return;
     setError(null);
-    if (!file.type.startsWith("image/")) return setError("Choose a picture (JPG, PNG or WebP).");
-    if (file.size > 20 * 1024 * 1024) return setError("That picture is too large. Choose one under 20 MB.");
-    setBusy("upload");
-    let blob: Blob;
-    try {
-      blob = await toBanner(file);
-    } catch {
-      setBusy(null);
-      return setError("We couldn't read that picture. Try a JPG or PNG.");
-    }
-    const path = `${userId}/cover-${Date.now()}.jpg`;
-    const { error: upErr } = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
+    setBusy("save");
+    const path = `${userId}/${isPhoto ? "avatar" : "cover"}-${Date.now()}.jpg`;
+    const { error: upErr } = await supabase.storage.from("avatars").upload(path, result.blob, { contentType: "image/jpeg" });
     if (upErr) {
       setBusy(null);
       return setError("Upload failed. Check your connection and try again.");
     }
     const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-    const res = await saveCover(data.publicUrl);
+    const res = isPhoto ? await saveAvatar(data.publicUrl) : await saveCover(data.publicUrl);
     setBusy(null);
     if (res.error) return setError(res.error);
-    finish({ title: "Cover updated", message: "Your new cover is on your profile." });
+    finish(isPhoto ? { title: "Photo updated", message: "Your new photo is on your profile." } : { title: "Cover updated", message: "Your new cover is on your profile." });
   }
 
   async function remove() {
@@ -195,46 +128,113 @@ export function CoverUpload({ userId, coverUrl }: { userId: string; coverUrl: st
     finish({ title: "Cover removed", message: "Your profile shows the InEdX banner again." });
   }
 
+  const picker = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept="image/*"
+      className="hidden"
+      onChange={(e) => {
+        const f = e.target.files?.[0];
+        if (f) choose(f);
+        e.target.value = "";
+      }}
+    />
+  );
+  const err = error && (
+    <p role="alert" className="text-sm text-danger">
+      {error}
+    </p>
+  );
+  const ghost = "rounded-full!";
+
+  if (step === "adjust" && src) {
+    return (
+      <>
+        <SheetBody className="py-5">
+          <p className="text-[15px] font-semibold text-ink">{isPhoto ? "Fit your face inside the circle" : "Position your cover"}</p>
+          <ImageCropper src={src} aspect={isPhoto ? 1 : 4} shape={isPhoto ? "circle" : "rect"} onChange={onCrop} />
+          {err}
+          {picker}
+        </SheetBody>
+        <SheetFooter>
+          <Button type="button" variant="ghost" onClick={() => inputRef.current?.click()} className={ghost}>
+            Change {label}
+          </Button>
+          <Button type="button" loading={busy === "apply"} onClick={apply} className={ghost}>
+            Apply
+          </Button>
+        </SheetFooter>
+      </>
+    );
+  }
+
+  if (step === "preview" && result) {
+    return (
+      <>
+        <SheetBody className="py-5">
+          <p className="text-[15px] font-semibold text-ink">This is how your profile will look</p>
+          <div className="overflow-hidden rounded-2xl border border-line bg-white">
+            <HeroCover src={isPhoto ? coverUrl : result.url} className="aspect-[4/1] w-full" />
+            <div className="px-4 pb-4">
+              <div className="relative z-10 -mt-[13%] w-fit rounded-full">
+                <Avatar name={name} email={email} src={isPhoto ? result.url : avatarUrl} size={96} className="ring-4 ring-white" />
+              </div>
+              <p className="mt-2 text-lg font-bold tracking-tight text-ink">{displayName(name) ?? "Your name"}</p>
+            </div>
+          </div>
+          {isPhoto && (
+            <div className="flex items-center gap-3 rounded-xl bg-canvas p-3">
+              <Avatar name={name} email={email} src={result.url} size={40} />
+              <span className="text-sm text-muted">How you appear in search results and requests</span>
+            </div>
+          )}
+          {err}
+        </SheetBody>
+        <SheetFooter>
+          <Button type="button" variant="ghost" disabled={busy !== null} onClick={() => setStep("adjust")} className={ghost}>
+            Back to adjust
+          </Button>
+          <Button type="button" loading={busy === "save"} onClick={save} className={ghost}>
+            {busy === "save" ? "Saving…" : `Save ${label}`}
+          </Button>
+        </SheetFooter>
+      </>
+    );
+  }
+
   return (
     <>
-      <SheetBody className="py-6">
-        <div className="overflow-hidden rounded-xl">
-          <HeroCover src={coverUrl} className="aspect-[4/1] w-full" />
-        </div>
-        <p className="text-[15px] text-muted">
-          A wide picture works best: you speaking at an event, your workplace, or a city skyline. We crop it to fit.
-        </p>
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
+      <SheetBody className={isPhoto ? "items-center py-8 text-center" : "py-6"}>
+        {isPhoto ? (
+          <Avatar name={name} email={email} src={avatarUrl} size={160} />
+        ) : (
+          <div className="overflow-hidden rounded-xl">
+            <HeroCover src={coverUrl} className="aspect-[4/1] w-full" />
+          </div>
         )}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) upload(f);
-            e.target.value = "";
-          }}
-        />
+        <p className={isPhoto ? "max-w-xs text-[15px] text-muted" : "text-[15px] text-muted"}>
+          {isPhoto
+            ? "A clear, friendly headshot helps institutions recognise you. You can adjust it before saving."
+            : "A wide picture works best: you speaking at an event, your workplace, or a city skyline. You can adjust it before saving."}
+        </p>
+        {err}
+        {picker}
       </SheetBody>
       <SheetFooter>
-        {coverUrl ? (
-          <Button type="button" variant="ghost" loading={busy === "remove"} disabled={busy !== null} onClick={remove} className="rounded-full!">
+        {!isPhoto && current ? (
+          <Button type="button" variant="ghost" loading={busy === "remove"} disabled={busy !== null} onClick={remove} className={ghost}>
             Remove
           </Button>
         ) : (
           edit && (
-            <Button type="button" variant="ghost" onClick={edit.cancel} className="rounded-full!">
+            <Button type="button" variant="ghost" onClick={edit.cancel} className={ghost}>
               Cancel
             </Button>
           )
         )}
-        <Button type="button" loading={busy === "upload"} disabled={busy !== null} onClick={() => inputRef.current?.click()} className="rounded-full!">
-          {busy === "upload" ? "Uploading…" : coverUrl ? "Choose a new cover" : "Upload cover"}
+        <Button type="button" onClick={() => inputRef.current?.click()} className={ghost}>
+          {current ? `Choose a new ${label}` : `Upload ${label}`}
         </Button>
       </SheetFooter>
     </>

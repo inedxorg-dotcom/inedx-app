@@ -73,7 +73,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               anchor="cover"
               title="Cover photo"
               label={e.cover_url ? "Change cover photo" : "Add cover photo"}
-              editor={<CoverUpload userId={profile.id} coverUrl={e.cover_url ?? null} />}
+              editor={<CoverUpload userId={profile.id} name={profile.full_name} email={profile.email} avatarUrl={profile.avatar_url} coverUrl={e.cover_url ?? null} />}
               className="flex size-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm backdrop-blur hover:bg-white"
             >
               <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -93,7 +93,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                 anchor="photo"
                 title="Profile photo"
                 label={profile.avatar_url ? "Change profile photo" : "Add profile photo"}
-                editor={<PhotoUpload userId={profile.id} name={profile.full_name} email={profile.email} avatarUrl={profile.avatar_url} />}
+                editor={<PhotoUpload userId={profile.id} name={profile.full_name} email={profile.email} avatarUrl={profile.avatar_url} coverUrl={e.cover_url ?? null} />}
                 className="group relative block rounded-full"
               >
                 <Avatar name={profile.full_name} email={profile.email} src={profile.avatar_url} size={112} className="ring-4 ring-white sm:size-32!" />
