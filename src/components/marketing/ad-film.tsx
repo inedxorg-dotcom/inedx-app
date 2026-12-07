@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
  * People and colleges in it are samples, not real accounts.
  */
 
-export const FILM_MS = 25_000;
+export const FILM_MS = 27_500;
 const W = 540; // the film is drawn on a 540 × 540 stage and scaled to fit
 
 const SCENES = [
@@ -441,6 +441,9 @@ export function AdFilm({ className }: { className?: string }) {
   const [scale, setScale] = useState(1);
   const [t, setT] = useState(9800); // a meaningful still before playback starts
   const [playing, setPlaying] = useState(false);
+  const [sound, setSound] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const tRef = useRef(0);
   const [inView, setInView] = useState(true);
 
   useLayoutEffect(() => {
@@ -478,6 +481,43 @@ export function AdFilm({ className }: { className?: string }) {
     return () => cancelAnimationFrame(raf);
   }, [playing, inView]);
 
+  tRef.current = t;
+
+  // Voiceover and music, kept in step with the film. Only loads when someone asks for sound.
+  useEffect(() => {
+    const a = audio.current;
+    if (!a) return;
+    if (sound && playing && inView) {
+      a.currentTime = tRef.current / 1000;
+      void a.play().catch(() => setSound(false));
+    } else a.pause();
+  }, [sound, playing, inView]);
+
+  useEffect(() => {
+    const a = audio.current;
+    if (!a || !sound || !playing) return;
+    const drift = Math.abs(a.currentTime * 1000 - t);
+    if (drift > 300 && drift < FILM_MS - 300) a.currentTime = t / 1000; // re-sync after a stall
+    if (t < 200 && a.currentTime > 1) {
+      a.currentTime = 0; // film looped
+      void a.play().catch(() => {});
+    }
+  }, [t, sound, playing]);
+
+  const toggleSound = () => {
+    if (!audio.current) {
+      audio.current = new Audio("/media/inedx-ad-audio.m4a");
+      audio.current.preload = "auto";
+    }
+    if (!sound) {
+      setT(0); // start the story from the beginning with sound
+      setPlaying(true);
+    }
+    setSound((x) => !x);
+  };
+
+  useEffect(() => () => audio.current?.pause(), []);
+
   const scene = SCENES.findIndex((s) => t >= s.from && t < s.to);
 
   return (
@@ -497,6 +537,22 @@ export function AdFilm({ className }: { className?: string }) {
             </span>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={sound ? "Turn sound off" : "Turn sound on"}
+          aria-pressed={sound}
+          className={cn(
+            "absolute top-6 left-3 flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold backdrop-blur transition",
+            sound ? "bg-ink/60 text-white hover:bg-ink/75" : "animate-pulse bg-white/90 text-ink shadow-md hover:bg-white",
+          )}
+        >
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
+            {sound ? <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m17 9 5 5m0-5-5 5" />}
+          </svg>
+          {sound ? "Sound on" : "Tap for sound"}
+        </button>
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
