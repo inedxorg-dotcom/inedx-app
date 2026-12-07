@@ -506,7 +506,7 @@ export function AdFilm({ className }: { className?: string }) {
 
   const toggleSound = () => {
     if (!audio.current) {
-      audio.current = new Audio("/media/inedx-ad-audio.m4a");
+      audio.current = new Audio("/media/inedx-ad-music.m4a");
       audio.current.preload = "auto";
     }
     if (!sound) {
