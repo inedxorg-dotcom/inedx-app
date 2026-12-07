@@ -326,7 +326,7 @@ function EndScene({ t }: { t: number }) {
         <span className="rounded-full bg-white px-6 py-2.5 text-[16px] font-bold" style={{ color: NAVY }}>
           Experts: join and get invited
         </span>
-        <span className="rounded-full px-6 py-2.5 text-[16px] font-bold text-white ring-2 ring-white/40">Institutions: free to join</span>
+        <span className="rounded-full px-6 py-2.5 text-[16px] font-bold text-white ring-2 ring-white/40">Institutions: find verified experts</span>
       </div>
       <p className="relative mt-7 text-[20px] font-semibold tracking-wide" style={{ color: "#5eead4", opacity: prog(t, a + 1500, a + 2000) }}>
         inedx.org

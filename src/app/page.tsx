@@ -36,8 +36,8 @@ const FAQ = [
     a: "Your expert membership: your professional profile, AI-assisted setup from your resume, a shareable public profile link, and invitations from verified institutions. We take no commission on your fees.",
   },
   {
-    q: "Is it free for institutions?",
-    a: "Yes, it's currently free. Universities, colleges and educational institutions register free with their official email address. Every institution is verified, through its official email domain or by our team, before it can contact experts.",
+    q: "Do institutions pay to use InEdX?",
+    a: "Verified institutions currently pay no fee. Universities, colleges and educational institutions register with their official email address, and every institution is verified, through its official email domain or by our team, before it can contact experts. If this changes, we'll tell institutions well in advance.",
   },
   {
     q: "Who sets the fee for a session?",
@@ -118,7 +118,7 @@ export default async function Landing() {
                 ["Verified blue tick", "Stand out as a trusted, reviewed professional."],
                 ["Keep 100% of your fee", "You agree fees directly. InEdX takes no commission."],
               ]}
-              cta={user ? null : { href: "/signup?as=expert", label: "Join as an expert" }}
+              cta={user ? { href: "/home", label: "Go to your account" } : { href: "/signup?as=expert", label: "Join as an expert" }}
               note={`₹${SITE.membershipFeeInr} expert membership`}
             />
             <PathCard
@@ -127,13 +127,13 @@ export default async function Landing() {
               eyebrow="For universities, colleges & institutions"
               title="Bring industry into your campus."
               points={[
-                ["Free for institutions", "No subscription, no booking fees."],
-                ["Verified experts only", "Real experience, reviewed profiles, blue ticks."],
+                ["Verified institutions only", "Every institution is checked through its official email or by our team."],
+                ["Reviewed expert profiles", "Real industry experience, with a blue tick for verified experts."],
                 ["Search in seconds", "By topic, industry, city, language, online or in person."],
                 ["Requests in a few clicks", "Contact details are shared once the expert accepts."],
               ]}
-              cta={user ? null : { href: "/signup?as=institution", label: "Register your institution, free" }}
-              note="Sign up with your official email"
+              cta={user ? { href: "/home", label: "Go to your account" } : { href: "/signup?as=institution", label: "Register your institution" }}
+              note="Use your official institution email"
             />
           </div>
         </section>
@@ -205,13 +205,13 @@ export default async function Landing() {
               />
               <PriceCard
                 label="Institutions"
-                price="Free"
-                note="for verified educational institutions"
+                price="Verified"
+                note="institutions only · no fee at present"
                 features={[
                   "Institution account and verification",
                   "Search and discover experts",
                   "Send session requests",
-                  "Unlimited team members on your domain",
+                  "Colleagues join with the same email domain",
                   "No placement or booking fees",
                 ]}
                 cta={{ href: "/signup?as=institution", label: "Register your institution" }}
@@ -256,8 +256,8 @@ export default async function Landing() {
 
         {/* ---------------------------------------------------------- CTA */}
         {!user && (
-          <section className="px-5 pb-16 sm:px-6 sm:pb-24">
-            <div className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl bg-brand px-6 py-12 text-center text-white sm:px-12 sm:py-16">
+          <section className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-24">
+            <div className="relative overflow-hidden rounded-3xl bg-brand px-6 py-12 text-center text-white sm:px-12 sm:py-16">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_80%_at_100%_0%,rgb(19_163_138/0.45)_0%,transparent_70%)]" />
               <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
                 <h2 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">Your experience belongs in a classroom.</h2>
@@ -443,7 +443,7 @@ function PathCard({
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-col gap-2 pt-7 sm:flex-row sm:items-center sm:gap-4">
+        <div className="mt-auto flex flex-col items-stretch gap-2.5 pt-7 sm:items-start">
           {cta && (
             <Link
               href={cta.href}
@@ -456,7 +456,7 @@ function PathCard({
               {cta.label} →
             </Link>
           )}
-          <span className={dark ? "text-center text-sm text-white/60 sm:text-left" : "text-center text-sm text-muted sm:text-left"}>{note}</span>
+          <span className={dark ? "text-center text-sm text-white/60 sm:pl-1 sm:text-left" : "text-center text-sm text-muted sm:pl-1 sm:text-left"}>{note}</span>
         </div>
       </div>
     </div>

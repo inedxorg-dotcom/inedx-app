@@ -94,7 +94,7 @@ export default async function OnboardingPage({
               <Choice
                 href="/onboarding?as=institution"
                 title="I represent an institution"
-                body="Find verified experts for your students and faculty. Free."
+                body="Find verified experts for your students and faculty."
               />
             </div>
           </>
@@ -137,7 +137,7 @@ export default async function OnboardingPage({
                   {match ? "We matched it from your email. Tap Change if it's not right. " : "Search for your university, college or institute. "}
                   If it&apos;s missing, you can add it. When your
                   official email matches your institution, you&apos;re verified straight away; otherwise our team
-                  checks it by hand. InEdX is free for institutions.
+                  checks it by hand.
                 </p>
               </div>
               <InstitutionForm match={match} />

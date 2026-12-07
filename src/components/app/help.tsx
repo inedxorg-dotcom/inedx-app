@@ -74,7 +74,7 @@ const INSTITUTION_FAQ: QA[] = [
     "Can my colleagues use InEdX too?",
     "Yes. They sign up with their official email and join your institution. Your institution's administrator approves them under Team.",
   ],
-  ["Is InEdX free for institutions?", "Yes. InEdX is currently free for institutions."],
+  ["Do institutions pay to use InEdX?", "Verified institutions currently pay no fee. If that changes, we'll tell you well in advance."],
 ];
 
 export function HelpSheet({

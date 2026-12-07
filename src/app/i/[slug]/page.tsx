@@ -117,7 +117,7 @@ export default async function InstitutionPublicPage({ params }: { params: Promis
             <p className="text-[15px] text-muted">
               {i.on_inedx
                 ? "Your institution is on InEdX. Sign up with your official email to join your team."
-                : "Find verified industry experts for your students and faculty. Free for institutions."}
+                : "Find verified industry experts for your students and faculty."}
             </p>
             <Link href="/signup?as=institution" className="mt-2 inline-flex h-11 w-fit items-center rounded-full border border-brand px-5 text-[15px] font-semibold text-brand hover:bg-brand-soft">
               {i.on_inedx ? "Join your team" : "Register your institution"}

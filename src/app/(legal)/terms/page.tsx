@@ -53,7 +53,7 @@ export default function TermsPage() {
 
       <h2>4. Institutions</h2>
       <ul>
-        <li>Institution accounts are free. We review each Institution before it can contact Experts and may refuse or revoke verification at our discretion.</li>
+        <li>Verified Institutions currently pay no fee to use the Platform; if this changes, we will give prior notice. We review each Institution before it can contact Experts and may refuse or revoke verification at our discretion.</li>
         <li>Institutions must use Expert information only to arrange Engagements, and not for marketing, resale or any unrelated purpose.</li>
       </ul>
 

@@ -178,7 +178,7 @@ export function AuthForm({ mode, audience }: { mode: Mode; audience?: Audience }
           {mode === "login"
             ? "Welcome back. Choose how you'd like to sign in."
             : isInstitution
-              ? "Free for educational institutions. Use your official institution email."
+              ? "For universities, colleges and educational institutions. Use your official institution email."
               : "Share your industry experience with educational institutions."}
         </p>
       </div>

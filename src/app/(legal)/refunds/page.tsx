@@ -11,7 +11,7 @@ export default function RefundsPage() {
       <h2>1. What you pay for</h2>
       <p>
         InEdX charges Experts a membership fee of <strong>{fee}</strong> (inclusive of any applicable taxes).
-        It activates access to Expert features. Institution accounts are free.
+        It activates access to Expert features. Verified institutions currently pay no fee.
       </p>
       <p>
         Payments are processed securely by Razorpay. On your bank, card or UPI statement the payment may appear under

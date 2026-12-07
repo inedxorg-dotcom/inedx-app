@@ -284,7 +284,7 @@ export async function sendInstitutionVerifiedEmail(institutionId: string) {
         title: `${inst.name} is verified`,
         intro: `Hi ${first(o.profile.full_name) ?? "there"}, our team has verified your institution. You can now search verified industry experts and send them requests for guest lectures, workshops, FDPs and more.`,
         cta: { href: "/institution/experts", label: "Find experts" },
-        footnote: "InEdX is free for institutions. You agree any fee directly with the expert.",
+        footnote: "You agree any fee directly with the expert. InEdX takes no commission.",
         reason: `You're receiving this because you registered ${inst.name} on InEdX.`,
       });
       await sendEmail({ to: o.profile.email, subject: `${inst.name} is verified on InEdX`, html, text, idempotencyKey: `inst-verified-${institutionId}` });

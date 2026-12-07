@@ -24,7 +24,7 @@ export const SITE = {
   /** How the payment shows on bank / UPI statements (Razorpay brand name). */
   statementName: "Ariar Tech",
   membershipFeeInr: 299,
-  legalUpdated: "4 December 2026",
+  legalUpdated: "7 December 2026",
 
   /**
    * Founding experts shown on the home page, by profile link (inedx.org/e/<this>).
