@@ -7,8 +7,18 @@ import type { ResumeDraft } from "@/lib/expert";
 const CLAUDE_MODEL = "claude-haiku-5-5";
 // Free Gemini is used until an Anthropic key is added. GEMINI_MODEL overrides the first choice.
 // Free-tier models are often busy, so the next one is tried when one is overloaded or unavailable.
+// Google retires model names from time to time; the "-latest" names keep working.
 const GEMINI_MODELS = [
-  ...new Set([process.env.GEMINI_MODEL || "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]),
+  ...new Set(
+    [
+      process.env.GEMINI_MODEL,
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-flash-lite-latest",
+      "gemini-3.5-flash",
+      "gemini-flash-latest",
+    ].filter((m): m is string => !!m),
+  ),
 ];
 const PROMPT = "Extract this resume into the profile format.";
 
@@ -83,10 +93,24 @@ export function resumeAiAvailable() {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY);
 }
 
+/** Tries Claude (when a key is set), then Gemini. One service being down doesn't stop the expert. */
 export async function readResume(input: ResumeInput): Promise<ResumeDraft> {
-  if (process.env.ANTHROPIC_API_KEY) return readWithClaude(input);
-  if (process.env.GEMINI_API_KEY) return readWithGemini(input);
-  throw new Error("No AI service is configured.");
+  const errors: string[] = [];
+  if (process.env.ANTHROPIC_API_KEY) {
+    try {
+      return await readWithClaude(input);
+    } catch (e) {
+      errors.push(`Claude: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      return await readWithGemini(input);
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : String(e));
+    }
+  }
+  throw new Error(errors.join(" | ").slice(0, 900) || "No AI service is configured.");
 }
 
 async function readWithClaude(input: ResumeInput): Promise<ResumeDraft> {
@@ -138,9 +162,13 @@ async function readWithGemini(input: ResumeInput): Promise<ResumeDraft> {
     },
   });
 
-  const deadline = Date.now() + 55_000;
-  let lastError: unknown;
-  for (const model of GEMINI_MODELS) {
+  // Stay inside the page's 60-second limit, leaving time to save the result.
+  const deadline = Date.now() + 50_000;
+  const errors: string[] = [];
+  // Free models are often "busy" (503) for a few seconds: go through the list twice, with a short pause.
+  const attempts = [...GEMINI_MODELS, ...GEMINI_MODELS];
+  for (const [i, model] of attempts.entries()) {
+    if (i === GEMINI_MODELS.length) await new Promise((r) => setTimeout(r, 2_000));
     const remaining = deadline - Date.now();
     if (remaining < 5_000) break;
     try {
@@ -150,34 +178,29 @@ async function readWithGemini(input: ResumeInput): Promise<ResumeDraft> {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
           body,
-          signal: AbortSignal.timeout(Math.min(remaining, 30_000)),
+          signal: AbortSignal.timeout(Math.min(remaining, 25_000)),
         },
       );
-      if (!res.ok) {
-        lastError = new Error(`Gemini ${model} ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
-        // Busy, rate-limited or retired model: try the next one. Anything else is a real failure.
-        if ([404, 429, 500, 503].includes(res.status)) continue;
-        throw lastError;
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
 
       const data = (await res.json()) as {
         candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+        promptFeedback?: { blockReason?: string };
       };
       const candidate = data.candidates?.[0];
-      if (candidate?.finishReason === "MAX_TOKENS") throw new Error("This resume is too long to read automatically.");
       const raw = candidate?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-      if (!raw) throw new Error(`Gemini returned no text (${candidate?.finishReason ?? "unknown"}).`);
+      if (!raw) throw new Error(`no text (${candidate?.finishReason ?? data.promptFeedback?.blockReason ?? "unknown"})`);
+      if (candidate?.finishReason === "MAX_TOKENS") throw new Error("answer cut off (MAX_TOKENS)");
 
       const parsed = DraftSchema.safeParse(JSON.parse(raw));
-      if (!parsed.success) throw new Error("The resume could not be read automatically.");
+      if (!parsed.success) throw new Error(`answer not in the expected shape: ${parsed.error.issues[0]?.message ?? ""}`);
       return cleanDraft(parsed.data);
     } catch (e) {
-      lastError = e;
-      if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) continue;
-      throw e;
+      // Busy, rate-limited, retired, timed out or a bad answer: try the next model.
+      errors.push(`${model}: ${e instanceof Error ? `${e.name === "TimeoutError" ? "timed out" : e.message}` : String(e)}`);
     }
   }
-  throw lastError ?? new Error("The resume could not be read automatically.");
+  throw new Error(`Gemini failed. ${errors.join(" | ")}`);
 }
 
 // ---------- keep the AI output inside the database limits ----------

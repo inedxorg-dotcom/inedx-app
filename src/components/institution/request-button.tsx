@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, Sheet, SheetBody, SheetFooter } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 import { Confetti } from "@/components/ui/confetti";
+import { keepValues } from "@/lib/client/keep-values";
 
 type Expert = {
   id: string;
@@ -135,7 +136,7 @@ function RequestForm({ expert, onSent, onCancel }: { expert: Expert; onSent: (id
     "h-11 w-full rounded-lg border border-line-strong bg-white px-3 text-base text-ink focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none sm:text-[15px]";
 
   return (
-    <form action={action} className="flex min-h-full flex-col" noValidate>
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col" noValidate>
       <SheetBody className="flex-1">
         <input type="hidden" name="expertId" value={expert.id} />
         <p className="-mb-1 text-sm text-muted">* Required</p>

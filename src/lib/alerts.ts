@@ -90,7 +90,6 @@ export async function reportError(input: AlertInput): Promise<void> {
     if (isExpected(input.error)) return;
     if (process.env.VERCEL_ENV !== "production") return; // no emails from previews or your laptop
     const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) return;
 
     const now = Date.now();
     if (now - windowStart > 3_600_000) {
@@ -101,13 +100,37 @@ export async function reportError(input: AlertInput): Promise<void> {
     sentInWindow++;
 
     const { subject, text, html, key } = buildAlert(input);
+    await saveProblem(input, key);
+    if (!apiKey) return;
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": key },
       body: JSON.stringify({ from: FROM, to: [alertEmail()], subject, html, text }),
       cache: "no-store",
-    });
+    }).catch(() => undefined);
   } catch (e) {
     console.error("reportError failed", e);
   }
+}
+
+// The same problem is saved once per hour per server, like the email.
+const savedKeys = new Set<string>();
+
+/** Admin → Problems: keeps a list of what went wrong, so nothing depends on reading email. */
+async function saveProblem(input: AlertInput, key: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey || savedKeys.has(key)) return;
+  if (savedKeys.size > 500) savedKeys.clear();
+  savedKeys.add(key);
+  const err = input.error as { message?: unknown } | null;
+  const message = String(
+    input.error instanceof Error ? input.error.message : typeof input.error === "string" ? input.error : (err?.message ?? JSON.stringify(input.error ?? "")),
+  ).slice(0, 1000);
+  await fetch(`${url}/rest/v1/audit_log`, {
+    method: "POST",
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ action: "problem", target_type: input.where.slice(0, 200), details: { message, ...input.details } }),
+    cache: "no-store",
+  }).catch(() => undefined);
 }

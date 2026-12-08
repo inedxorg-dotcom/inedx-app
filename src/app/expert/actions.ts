@@ -121,8 +121,12 @@ export async function processResume(path: string): Promise<ActionState> {
       return fail("Please upload a PDF or Word (.docx) file.");
     }
   } catch (e) {
-    await reportError({ where: "Resume reading (AI) failed", error: e });
-    return fail("We couldn't read this resume automatically. You can fill your profile yourself instead.");
+    await reportError({
+      where: "Resume reading (AI) failed",
+      error: e,
+      details: { Expert: profile.email, File: path, "Size (KB)": Math.round(buffer.length / 1024) },
+    });
+    return fail("Our AI couldn't read this resume just now. Press “Try again”, or fill your profile yourself.");
   }
 
   const { error: saveError } = await supabase

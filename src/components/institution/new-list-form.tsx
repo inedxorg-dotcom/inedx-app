@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { createShortlist } from "@/app/institution/actions";
 import { Spinner } from "@/components/ui/button";
+import { keepValues } from "@/lib/client/keep-values";
 
 const initial = { error: null as string | null, ok: false, at: 0, id: undefined as string | undefined };
 
@@ -14,7 +15,7 @@ export function NewListForm() {
   }, [state.ok, state.at]);
 
   return (
-    <form key={key} action={action} className="flex flex-col gap-2 surface p-4 sm:p-5">
+    <form key={key} onSubmit={keepValues(action)} className="flex flex-col gap-2 surface p-4 sm:p-5">
       <label htmlFor="new-list" className="text-[15px] font-semibold text-ink">
         New list
       </label>

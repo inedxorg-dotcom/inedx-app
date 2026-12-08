@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetBody, SheetFooter } from "@/components/ui/dialog";
 import { useAppUI } from "@/components/app/app-ui";
 import { cn } from "@/lib/cn";
+import { keepValues } from "@/lib/client/keep-values";
 
 const initial = { error: null as string | null, ok: false, at: 0 };
 
@@ -74,7 +75,7 @@ function ReplyForm({
   }, [state.ok, state.at]);
 
   return (
-    <form action={action} className="flex min-h-full flex-col">
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col">
       <SheetBody className="flex-1">
         <input type="hidden" name="id" value={requestId} />
         <input type="hidden" name="answer" value={mode} />

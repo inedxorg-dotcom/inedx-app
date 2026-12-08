@@ -21,6 +21,8 @@ export function ResumeUpload({ userId }: { userId: string }) {
   const [step, setStep] = useState(-1);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  // The last uploaded file, so "Try again" doesn't need a new upload.
+  const [lastPath, setLastPath] = useState<string | null>(null);
   const busy = step >= 0;
 
   useEffect(() => {
@@ -45,13 +47,25 @@ export function ResumeUpload({ userId }: { userId: string }) {
       return setError("Upload failed. Please try again.");
     }
 
+    setLastPath(path);
+    await read(path);
+  }
+
+  async function read(path: string) {
+    setError(null);
     setStep(1);
-    const res = await processResume(path);
-    if (res.error) {
+    try {
+      const res = await processResume(path);
+      if (res.error) {
+        setStep(-1);
+        return setError(res.error);
+      }
+      router.refresh();
+    } catch {
+      // Network drop or the server took too long: never leave the spinner running.
       setStep(-1);
-      return setError(res.error);
+      setError("This took too long or your connection dropped. Press “Try again”.");
     }
-    router.refresh();
   }
 
   if (busy) {
@@ -106,9 +120,18 @@ export function ResumeUpload({ userId }: { userId: string }) {
         <span className="text-sm text-muted">PDF or Word (.docx), up to 5 MB. Drag it here or click to choose.</span>
       </button>
       {error && (
-        <p role="alert" className="rounded-lg bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
-          {error}
-        </p>
+        <div role="alert" className="flex flex-col gap-3 rounded-lg bg-danger-soft px-3.5 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between">
+          <p>{error}</p>
+          {lastPath && (
+            <button
+              type="button"
+              onClick={() => read(lastPath)}
+              className="h-9 shrink-0 rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-line-strong hover:bg-canvas"
+            >
+              Try again
+            </button>
+          )}
+        </div>
       )}
       <input
         ref={inputRef}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /** Locks page scrolling while any dialog is open (counts nested dialogs). */
@@ -14,11 +14,19 @@ function unlockScroll() {
   if (locks === 0) document.documentElement.style.overflow = "";
 }
 
-function useModal(open: boolean, onClose: () => void) {
+/**
+ * `onRequestClose` runs for Esc and a tap on the backdrop (it may ask first);
+ * `onClose` runs when the browser has already closed the dialog.
+ */
+function useModal(open: boolean, onClose: () => void, onRequestClose: () => void = onClose) {
   const ref = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
+  const requestRef = useRef(onRequestClose);
+  // Where the press started: dragging a text selection out of a field must not close the panel.
+  const downOnBackdrop = useRef(false);
   useEffect(() => {
     closeRef.current = onClose;
+    requestRef.current = onRequestClose;
   });
 
   // Layout effect: open as a modal before the first paint, so it never flashes in the page.
@@ -38,13 +46,21 @@ function useModal(open: boolean, onClose: () => void) {
     // Esc key: let React state close it so everything stays in sync.
     onCancel: (e: React.SyntheticEvent) => {
       e.preventDefault();
-      closeRef.current();
+      e.stopPropagation();
+      requestRef.current();
     },
     // The browser can close a dialog itself (e.g. Esc pressed twice): keep React state in sync.
-    onClose: () => closeRef.current(),
-    // Tap on the dark backdrop closes it.
+    onClose: (e: React.SyntheticEvent) => {
+      e.stopPropagation();
+      closeRef.current();
+    },
+    onPointerDown: (e: React.PointerEvent<HTMLDialogElement>) => {
+      downOnBackdrop.current = e.target === e.currentTarget;
+    },
+    // Tap on the dark backdrop closes it (only when the press also started there).
     onClick: (e: React.MouseEvent<HTMLDialogElement>) => {
-      if (e.target === e.currentTarget) closeRef.current();
+      if (e.target === e.currentTarget && downOnBackdrop.current) requestRef.current();
+      downOnBackdrop.current = false;
     },
   };
   return props;
@@ -67,11 +83,23 @@ export function Sheet({
   children: React.ReactNode;
   wide?: boolean;
 }) {
-  const props = useModal(open, onClose);
+  // Typed something? Then Esc, the X and a tap outside ask before throwing it away.
+  const [dirty, setDirty] = useState(false);
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!open) {
+      setDirty(false);
+      setAsking(false);
+    }
+  }, [open]);
+  const requestClose = () => (dirty ? setAsking(true) : onClose());
+  const props = useModal(open, onClose, requestClose);
   if (!open) return null;
   return (
     <dialog
       {...props}
+      onInput={() => setDirty(true)}
+      onChange={() => setDirty(true)}
       aria-label={title}
       className={cn(
         "animate-sheet m-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden bg-white p-0 text-ink",
@@ -83,7 +111,7 @@ export function Sheet({
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h2>
         <button
           type="button"
-          onClick={onClose}
+          onClick={requestClose}
           aria-label="Close"
           className="flex size-10 items-center justify-center rounded-full text-ink-2 hover:bg-canvas active:bg-line"
         >
@@ -93,6 +121,29 @@ export function Sheet({
         </button>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+      <Dialog open={asking} onClose={() => setAsking(false)} label="Discard changes?">
+        <div className="flex flex-col gap-2 p-6">
+          <h3 className="text-lg font-semibold">Discard your changes?</h3>
+          <p className="text-[15px] text-muted">What you typed in this panel hasn&apos;t been saved yet.</p>
+          <div className="mt-4 flex flex-col gap-2">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setAsking(false)}
+              className="h-11 rounded-full bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-hover"
+            >
+              Keep editing
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-11 rounded-full px-4 text-[15px] font-semibold text-danger hover:bg-danger-soft"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      </Dialog>
     </dialog>
   );
 }

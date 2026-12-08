@@ -30,6 +30,7 @@ import { EditPanel, PencilButton, PlusButton, useEdit, useEditPanel } from "@/co
 import { HeroCover } from "@/components/expert/profile-hero";
 import { ImageCropper, renderCrop, type Crop } from "@/components/ui/image-cropper";
 import { displayName } from "@/lib/names";
+import { keepValues } from "@/lib/client/keep-values";
 
 const initial: ActionState = { error: null };
 const v = (x: string | number | null | undefined) => (x == null ? "" : String(x));
@@ -255,7 +256,7 @@ export function BasicsForm({
 }) {
   const [state, action, pending] = useActionState(saveBasics, initial);
   return (
-    <form action={action} className="flex min-h-full flex-col" noValidate>
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col" noValidate>
       <SheetBody className="flex-1">
       <p className="-mb-1 text-sm text-muted">* Required</p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -312,7 +313,7 @@ export function BasicsForm({
 export function TeachingForm({ expert }: { expert: ExpertProfile }) {
   const [state, action, pending] = useActionState(saveTeaching, initial);
   return (
-    <form action={action} className="flex min-h-full flex-col" noValidate>
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col" noValidate>
       <SheetBody className="flex-1">
       <TagInput
         name="teaching_topics"
@@ -382,7 +383,7 @@ function Check({ name, value, label, defaultChecked }: { name: string; value: st
 export function SkillsForm({ skills }: { skills: string[] }) {
   const [state, action, pending] = useActionState(saveSkills, initial);
   return (
-    <form action={action} className="flex min-h-full flex-col">
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col">
       <SheetBody className="flex-1">
         <TagInput name="skills" label="Skills" defaultValue={skills} max={50} placeholder="e.g. AWS, Kubernetes, Team leadership" />
       </SheetBody>
@@ -397,7 +398,7 @@ export function SkillsForm({ skills }: { skills: string[] }) {
 export function LinkForm({ slug, isPublic, origin }: { slug: string; isPublic: boolean; origin: string }) {
   const [state, action, pending] = useActionState(saveLink, initial);
   return (
-    <form action={action} className="flex min-h-full flex-col" noValidate>
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col" noValidate>
       <SheetBody className="flex-1">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="slug" className="text-sm font-medium text-ink-2">
@@ -594,7 +595,7 @@ function ItemForm({ section, item }: { section: SectionKey; item?: Row }) {
   const noun = t.one.charAt(0).toUpperCase() + t.one.slice(1);
 
   return (
-    <form action={action} className="flex min-h-full flex-col" noValidate>
+    <form onSubmit={keepValues(action)} className="flex min-h-full flex-col" noValidate>
       <SheetBody className="flex-1">
         <p className="-mb-1 text-sm text-muted">* Required</p>
         <input type="hidden" name="section" value={section} />

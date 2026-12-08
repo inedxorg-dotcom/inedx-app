@@ -20,6 +20,7 @@ type Row = {
   skills: string[];
   teaching_topics: string[];
   is_public: boolean;
+  profile_setup_done: boolean;
   resume_path: string | null;
   created_at: string;
   profile: { email: string; full_name: string | null; avatar_url: string | null; is_verified: boolean; status: string } | null;
@@ -38,6 +39,14 @@ const CHECKED: Record<string, { tone: string; text: string }> = {
   "no-order": { tone: "bg-canvas text-ink-2", text: "This expert never opened the payment window, so there is nothing to check." },
 };
 
+/** Where an expert is in the journey: signed up → paid → profile → public. */
+function stage(r: Row): { label: string; tone: "success" | "warn" | "neutral" } {
+  if (r.membership_status !== "active") return { label: "Step 1 of 4 · Signed up, not paid", tone: "warn" };
+  if (!r.profile_setup_done && !r.headline && r.skills.length === 0) return { label: "Step 2 of 4 · Paid, profile not started", tone: "warn" };
+  if (!r.is_public) return { label: "Step 3 of 4 · Building profile, not public yet", tone: "neutral" };
+  return { label: "Step 4 of 4 · Live: institutions can find them", tone: "success" };
+}
+
 export default async function ExpertsPage({
   searchParams,
 }: {
@@ -49,7 +58,7 @@ export default async function ExpertsPage({
   let query = supabase
     .from("expert_profiles")
     .select(
-      "profile_id, slug, membership_status, membership_paid_at, headline, city, industry, years_experience, skills, teaching_topics, is_public, resume_path, created_at, profile:profiles!expert_profiles_profile_id_fkey(email, full_name, avatar_url, is_verified, status)",
+      "profile_id, slug, membership_status, membership_paid_at, headline, city, industry, years_experience, skills, teaching_topics, is_public, profile_setup_done, resume_path, created_at, profile:profiles!expert_profiles_profile_id_fkey(email, full_name, avatar_url, is_verified, status)",
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -152,8 +161,16 @@ export default async function ExpertsPage({
                   {r.membership_paid_at &&
                     ` · paid ${new Date(r.membership_paid_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}
                 </p>
+                <p
+                  className={cn(
+                    "mt-1.5 text-xs font-semibold",
+                    stage(r).tone === "success" ? "text-teal-text" : stage(r).tone === "warn" ? "text-warn" : "text-ink-2",
+                  )}
+                >
+                  {stage(r).label}
+                </p>
                 {r.membership_status !== "active" && (
-                  <p className="mt-1 text-xs font-medium text-warn">
+                  <p className="mt-1 text-xs text-muted">
                     {triedAt.has(r.profile_id)
                       ? `Opened the payment window on ${day(triedAt.get(r.profile_id)!)} but it is not confirmed`
                       : "Has not opened the payment window yet"}

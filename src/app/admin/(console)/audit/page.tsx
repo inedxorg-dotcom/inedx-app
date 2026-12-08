@@ -18,6 +18,7 @@ export default async function AuditPage() {
   const { data, error } = await supabase
     .from("audit_log")
     .select("id, action, target_type, target_id, details, created_at, actor:profiles!audit_log_actor_id_fkey(email)")
+    .neq("action", "problem") // listed on the Problems page
     .order("created_at", { ascending: false })
     .limit(200);
 

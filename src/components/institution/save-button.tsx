@@ -6,6 +6,7 @@ import { BookmarkIcon } from "@/components/app/icons";
 import { Dialog } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { keepValues } from "@/lib/client/keep-values";
 
 export type ListState = { id: string; name: string; has: boolean };
 
@@ -100,7 +101,7 @@ function NewList({ expertId, first }: { expertId: string; first: boolean }) {
   }, [state.ok, state.at]);
 
   return (
-    <form key={key} action={action} className="flex flex-col gap-1.5 px-6 pt-3">
+    <form key={key} onSubmit={keepValues(action)} className="flex flex-col gap-1.5 px-6 pt-3">
       <input type="hidden" name="expertId" value={expertId} />
       <label htmlFor={`new-list-${expertId}`} className="text-sm font-medium text-ink-2">
         {first ? "Create your first list" : "Or create a new list"}

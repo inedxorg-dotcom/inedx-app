@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAppUI } from "@/components/app/app-ui";
 import { InstitutionMark } from "@/components/institution/institution-search";
+import { keepValues } from "@/lib/client/keep-values";
 
 const initial = { error: null as string | null, ok: false, at: 0 };
 
@@ -56,7 +57,7 @@ export function PageForm({ about, website, naac }: { about: string | null; websi
   }, [state.ok, state.at]);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={keepValues(action)} className="flex flex-col gap-4">
       <Textarea
         label="About your institution"
         name="about"
