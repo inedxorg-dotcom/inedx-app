@@ -49,3 +49,33 @@ export function verifyWebhookSignature(rawBody: string, signature: string) {
   const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
   return safeEqual(expected, signature);
 }
+
+function authHeader() {
+  const { keyId, keySecret } = keys();
+  return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`;
+}
+
+export type RazorpayPayment = { id: string; status: string; amount: number; currency: string; method?: string };
+
+/** Every payment attempt on an order, straight from Razorpay. */
+export async function fetchOrderPayments(orderId: string): Promise<RazorpayPayment[]> {
+  const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}/payments`, {
+    headers: { Authorization: authHeader() },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Razorpay order lookup failed (${res.status}).`);
+  const body = (await res.json()) as { items?: RazorpayPayment[] };
+  return body.items ?? [];
+}
+
+/** Captures a payment the bank approved but Razorpay has not taken yet (e.g. a late UPI approval). */
+export async function capturePayment(paymentId: string, amountPaise: number, currency = "INR"): Promise<RazorpayPayment> {
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/capture`, {
+    method: "POST",
+    headers: { Authorization: authHeader(), "Content-Type": "application/json" },
+    body: JSON.stringify({ amount: amountPaise, currency }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Razorpay capture failed (${res.status}).`);
+  return (await res.json()) as RazorpayPayment;
+}

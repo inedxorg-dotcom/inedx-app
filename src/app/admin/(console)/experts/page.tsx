@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { setVerified } from "@/app/admin/actions";
+import { checkExpertPayment, setVerified } from "@/app/admin/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, VerifiedTick } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
@@ -31,8 +31,19 @@ const FILTERS = [
   { key: "all", label: "All" },
 ] as const;
 
-export default async function ExpertsPage({ searchParams }: { searchParams: Promise<{ filter?: string; q?: string }> }) {
-  const { filter = "active", q = "" } = await searchParams;
+const CHECKED: Record<string, { tone: string; text: string }> = {
+  activated: { tone: "bg-success-soft text-ink", text: "Payment found on Razorpay. The membership is now active and the welcome email is on its way." },
+  refunded: { tone: "bg-warn-soft text-ink", text: "Razorpay refunded this payment (the bank confirmed it too late). The expert needs to pay again." },
+  unpaid: { tone: "bg-canvas text-ink-2", text: "Razorpay shows no completed payment for this expert. They opened the payment window but did not pay." },
+  "no-order": { tone: "bg-canvas text-ink-2", text: "This expert never opened the payment window, so there is nothing to check." },
+};
+
+export default async function ExpertsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string; q?: string; checked?: string }>;
+}) {
+  const { filter = "active", q = "", checked } = await searchParams;
   const supabase = await createClient();
 
   let query = supabase
@@ -49,6 +60,21 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
 
   const { data, error } = await query;
   const rows = (data ?? []) as unknown as Row[];
+
+  // Unpaid experts who opened the payment window: when they last tried.
+  const unpaidIds = rows.filter((r) => r.membership_status !== "active").map((r) => r.profile_id);
+  const triedAt = new Map<string, string>();
+  if (unpaidIds.length) {
+    const { data: tries } = await supabase
+      .from("payments")
+      .select("profile_id, created_at")
+      .in("profile_id", unpaidIds)
+      .eq("status", "created")
+      .order("created_at", { ascending: true });
+    tries?.forEach((t) => t.profile_id && triedAt.set(t.profile_id, t.created_at));
+  }
+  const day = (iso: string) =>
+    new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
   // Short-lived links so admins can open resumes (bucket is private).
   const paths = rows.map((r) => r.resume_path).filter((p): p is string => !!p);
@@ -94,6 +120,12 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
         ))}
       </div>
 
+      {checked && CHECKED[checked] && (
+        <p role="status" className={cn("rounded-lg px-4 py-3 text-sm", CHECKED[checked].tone)}>
+          {CHECKED[checked].text}
+        </p>
+      )}
+
       {error && <p className="text-sm text-danger">{error.message}</p>}
 
       <ul className="flex flex-col gap-3">
@@ -120,6 +152,13 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
                   {r.membership_paid_at &&
                     ` · paid ${new Date(r.membership_paid_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}
                 </p>
+                {r.membership_status !== "active" && (
+                  <p className="mt-1 text-xs font-medium text-warn">
+                    {triedAt.has(r.profile_id)
+                      ? `Opened the payment window on ${day(triedAt.get(r.profile_id)!)} but it is not confirmed`
+                      : "Has not opened the payment window yet"}
+                  </p>
+                )}
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -132,6 +171,15 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
                 <a href={signed.get(r.resume_path)} target="_blank" rel="noreferrer" className="h-8 rounded-lg px-3 text-xs font-semibold leading-8 text-ink-2 ring-1 ring-line-strong hover:bg-canvas">
                   Resume ↗
                 </a>
+              )}
+              {r.membership_status !== "active" && triedAt.has(r.profile_id) && (
+                <form action={checkExpertPayment}>
+                  <input type="hidden" name="profileId" value={r.profile_id} />
+                  <input type="hidden" name="filter" value={filter} />
+                  <button className="h-8 rounded-lg bg-navy px-3 text-xs font-semibold text-white hover:bg-navy/90">
+                    Check payment
+                  </button>
+                </form>
               )}
               <form action={setVerified}>
                 <input type="hidden" name="profileId" value={r.profile_id} />

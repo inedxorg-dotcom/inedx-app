@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { reportError } from "@/lib/alerts";
 import { getSession } from "@/lib/auth";
 import { MEMBERSHIP_FEE_PAISE } from "@/lib/expert";
+import { syncPendingPayments } from "@/lib/payments";
 import { createRazorpayOrder, razorpayKeyId } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,10 @@ export async function POST() {
     .maybeSingle();
   if (!expert) return NextResponse.json({ error: "Expert profile not found." }, { status: 404 });
   if (expert.membership_status === "active") {
+    return NextResponse.json({ error: "Your membership is already active." }, { status: 409 });
+  }
+  // Never charge twice: if an earlier attempt actually went through, activate that one instead.
+  if ((await syncPendingPayments(user.id)).activated) {
     return NextResponse.json({ error: "Your membership is already active." }, { status: 409 });
   }
 

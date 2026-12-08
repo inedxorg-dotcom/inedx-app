@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireExpert } from "@/lib/expert";
+import { syncPendingPayments } from "@/lib/payments";
 import { PayButton } from "@/components/expert/pay-button";
 
 export const metadata: Metadata = { title: "Activate your membership" };
@@ -15,8 +16,13 @@ const BENEFITS = [
 ];
 
 export default async function ActivatePage() {
-  const { expert } = await requireExpert(true);
+  const { profile, expert } = await requireExpert(true);
   if (expert.membership_status === "active") redirect("/expert");
+
+  // Paid on an earlier visit but the confirmation never reached us (UPI app switch, closed tab)?
+  // Ask Razorpay before asking for money again.
+  const check = await syncPendingPayments(profile.id);
+  if (check.activated) redirect("/expert/setup?welcome=1");
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
@@ -45,7 +51,13 @@ export default async function ActivatePage() {
               </li>
             ))}
           </ul>
-          <PayButton />
+          {check.refunded && (
+            <p className="rounded-lg bg-warn-soft px-3.5 py-2.5 text-sm text-ink-2">
+              An earlier payment of yours was not completed in time, so Razorpay is returning it to your
+              account (usually within 5–7 working days). Please pay again below to activate.
+            </p>
+          )}
+          <PayButton triedBefore={check.pending > 0} />
         </div>
       </section>
 

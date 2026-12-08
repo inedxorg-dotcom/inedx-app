@@ -23,13 +23,45 @@ function loadCheckout(): Promise<boolean> {
   });
 }
 
-export function PayButton() {
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export function PayButton({ triedBefore = false }: { triedBefore?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [showCheck, setShowCheck] = useState(triedBefore);
+
+  function activated() {
+    router.replace("/expert/setup?welcome=1");
+    router.refresh();
+  }
+
+  /**
+   * Asks our server to check with Razorpay. UPI apps can take a few seconds to confirm,
+   * so after the payment window closes we try a few times before giving up.
+   */
+  async function checkPayment(tries: number[]) {
+    setChecking(true);
+    setShowCheck(true);
+    setError(null);
+    setNote(null);
+    for (const delay of tries) {
+      if (delay) await wait(delay);
+      const res = await fetch("/api/payments/check", { method: "POST" }).catch(() => null);
+      const out = res ? await res.json().catch(() => ({})) : {};
+      if (res?.ok && out.activated) return activated();
+    }
+    setChecking(false);
+    setNote(
+      "We couldn't find a completed payment yet. If money left your account, wait a minute and press “Already paid?” again. Otherwise, pay below.",
+    );
+  }
 
   async function pay() {
     setError(null);
+    setNote(null);
     setBusy(true);
 
     if (!(await loadCheckout()) || !window.Razorpay) {
@@ -60,7 +92,13 @@ export function PayButton() {
       image: `${window.location.origin}/brand/inedx-mark.png`,
       prefill: { name: order.name, email: order.email },
       theme: { color: "#203FBE" },
-      modal: { ondismiss: () => setBusy(false) },
+      // Closed the window (or came back from the UPI app): the payment may still have gone through.
+      modal: {
+        ondismiss: () => {
+          setBusy(false);
+          void checkPayment([0, 4000, 8000]);
+        },
+      },
       handler: async (r: RazorpayResponse) => {
         const v = await fetch("/api/payments/verify", {
           method: "POST",
@@ -71,14 +109,13 @@ export function PayButton() {
             signature: r.razorpay_signature,
           }),
         });
-        const out = await v.json().catch(() => ({}));
         if (!v.ok) {
           setBusy(false);
-          setError(out.error ?? "Payment received, but we couldn't confirm it. Refresh in a minute.");
+          // Our own check with Razorpay is the backup for a failed confirmation.
+          void checkPayment([2000, 5000, 10000]);
           return;
         }
-        router.replace("/expert/setup?welcome=1");
-        router.refresh();
+        activated();
       },
     });
     rzp.on("payment.failed", (r) => {
@@ -89,14 +126,24 @@ export function PayButton() {
 
   return (
     <div className="flex flex-col gap-3">
+      {note && (
+        <p role="status" className="rounded-lg bg-canvas px-3.5 py-2.5 text-sm text-ink-2">
+          {note}
+        </p>
+      )}
       {error && (
         <p role="alert" className="rounded-lg bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {error}
         </p>
       )}
-      <Button size="lg" fullWidth onClick={pay} loading={busy}>
+      <Button size="lg" fullWidth onClick={pay} loading={busy} disabled={checking}>
         Pay ₹299 and activate
       </Button>
+      {showCheck && (
+        <Button variant="secondary" fullWidth onClick={() => checkPayment([0])} loading={checking} disabled={busy}>
+          Already paid? Check my payment
+        </Button>
+      )}
       <p className="text-center text-xs text-muted">Secure payment by Razorpay · UPI, cards, net banking, wallets</p>
     </div>
   );

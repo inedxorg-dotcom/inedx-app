@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/admin";
+import { syncPendingPayments } from "@/lib/payments";
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendVerifiedEmail } from "@/lib/email";
@@ -91,4 +94,16 @@ export async function closeReport(form: FormData) {
     { p_report: str(form, "reportId"), p_status: str(form, "status") },
     ["/admin/reports", "/admin"],
   );
+}
+
+/** Experts → "Check payment": asks Razorpay whether this expert's unfinished payment went through. */
+export async function checkExpertPayment(form: FormData) {
+  await requireAdmin();
+  const profileId = str(form, "profileId");
+  const check = await syncPendingPayments(profileId);
+  const result = check.activated ? "activated" : check.refunded ? "refunded" : check.pending ? "unpaid" : "no-order";
+  revalidatePath("/admin/experts");
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin");
+  redirect(`/admin/experts?filter=${encodeURIComponent(str(form, "filter") || "pending_payment")}&checked=${result}`);
 }
