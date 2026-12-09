@@ -14,6 +14,9 @@ import { DECLINE_REASONS, formatDay, formatInr } from "@/lib/request-constants";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const site = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://inedx.org").replace(/\/$/, "");
+/** The admin console: admin.<domain> when ADMIN_HOST is set, otherwise /admin on the main site. */
+const adminUrl = (path: string) =>
+  process.env.ADMIN_HOST ? `https://${process.env.ADMIN_HOST}/${path}` : `${site()}/admin/${path}`;
 const first = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] || null;
 
 export type Simple = {
@@ -235,7 +238,7 @@ export async function sendInstitutionJoinedEmails(institutionId: string, profile
           ["Email", person.email],
           ["Domain", `@${inst.email_domain}`],
         ],
-        cta: { href: `https://${process.env.ADMIN_HOST || "admin.inedx.org"}/institutions?status=${inst.status}`, label: "Open admin console" },
+        cta: { href: adminUrl(`institutions?status=${inst.status}`), label: "Open admin console" },
         reason: "You're receiving this as an InEdX admin.",
       });
       await sendEmail({ to: alertEmail(), subject: `${needsReview ? "Review" : "New"}: ${inst.name} joined InEdX`, html, text, idempotencyKey: `inst-new-${institutionId}` });
@@ -291,5 +294,72 @@ export async function sendInstitutionVerifiedEmail(institutionId: string) {
     }
   } catch (e) {
     console.error("sendInstitutionVerifiedEmail", e);
+  }
+}
+
+/** Who hears about every new sign-up. SIGNUP_ALERT_EMAILS (comma-separated) overrides the default. */
+export function signupAlertEmails() {
+  return (process.env.SIGNUP_ALERT_EMAILS || "ramanpushkar@gmail.com")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** New sign-up (expert or institution) → the InEdX founders. Sent once per person and type. */
+export async function sendSignupAlert(profileId: string, kind: "expert" | "institution") {
+  try {
+    const admin = createAdminClient();
+    const { data: person } = await admin.from("profiles").select("email, full_name, created_at").eq("id", profileId).maybeSingle();
+    if (!person) return;
+
+    let rows: [string, string | null | undefined][] = [
+      ["Name", person.full_name],
+      ["Email", person.email],
+    ];
+    let title = `New expert: ${person.full_name?.trim() || person.email}`;
+    let intro = "A new industry expert just signed up on InEdX. They still need to pay ₹299 to activate.";
+
+    if (kind === "institution") {
+      const { data: m } = await admin
+        .from("institution_members")
+        .select("designation, phone, member_role, approved, institution:institutions(name, city, status)")
+        .eq("profile_id", profileId)
+        .maybeSingle();
+      const inst = (m as unknown as { institution: { name: string; city: string | null; status: string } | null } | null)?.institution;
+      const member = m as { designation?: string | null; phone?: string | null; member_role?: string } | null;
+      title = `New institution sign-up: ${inst?.name ?? person.email}`;
+      intro =
+        member?.member_role === "owner"
+          ? inst?.status === "pending"
+            ? "A new institution signed up on InEdX and is waiting for review in the admin console."
+            : "A new institution signed up on InEdX and was verified automatically (official email domain)."
+          : `A colleague joined ${inst?.name ?? "an institution"} that is already on InEdX.`;
+      rows = [
+        ["Institution", inst?.name],
+        ["City", inst?.city],
+        ...rows,
+        ["Designation", member?.designation],
+        ["Phone", member?.phone],
+      ];
+    }
+
+    const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+    const { html, text } = simpleEmail({
+      preheader: title,
+      badge: { text: kind === "expert" ? "New expert" : "New institution", tone: "brand" },
+      title,
+      intro,
+      rows: [...rows, ["Signed up", `${when} IST`]],
+      cta: {
+        href: adminUrl(kind === "expert" ? "experts?filter=all" : "institutions"),
+        label: "Open admin console",
+      },
+      reason: "You're receiving this because you're on the InEdX sign-up alert list.",
+    });
+    for (const to of signupAlertEmails()) {
+      await sendEmail({ to, subject: title, html, text, idempotencyKey: `signup-${kind}-${profileId}-${to}` });
+    }
+  } catch (e) {
+    console.error("sendSignupAlert", e);
   }
 }

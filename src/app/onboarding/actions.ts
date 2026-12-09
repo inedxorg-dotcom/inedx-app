@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { after } from "next/server";
 import { claimReferral } from "@/lib/referrals";
-import { sendInstitutionJoinedEmails } from "@/lib/notify";
+import { sendInstitutionJoinedEmails, sendSignupAlert } from "@/lib/notify";
 import type { DirectoryHit } from "@/components/institution/institution-search";
 
 export type FormState = { error: string | null };
@@ -14,7 +14,9 @@ export async function becomeExpert(): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("become_expert");
   if (error) return { error: error.message };
-  await claimReferral(await currentUserId(supabase));
+  const userId = await currentUserId(supabase);
+  await claimReferral(userId);
+  if (userId) after(() => sendSignupAlert(userId, "expert"));
   redirect("/expert");
 }
 
@@ -48,6 +50,7 @@ export async function registerInstitution(_prev: FormState, formData: FormData):
   await claimReferral(userId);
   const institutionId = (data as { institution_id?: string } | null)?.institution_id;
   if (institutionId) after(() => sendInstitutionJoinedEmails(institutionId, userId));
+  if (userId) after(() => sendSignupAlert(userId, "institution"));
   redirect("/institution");
 }
 
