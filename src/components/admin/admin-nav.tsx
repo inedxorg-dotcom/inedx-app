@@ -15,6 +15,7 @@ const items = [
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/problems", label: "Problems" },
   { href: "/admin/audit", label: "Audit log" },
+  { href: "/admin/account", label: "My account" },
 ];
 
 export function AdminNav({ counts }: { counts: { institutions: number; reports: number; directory?: number } }) {

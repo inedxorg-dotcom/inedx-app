@@ -32,6 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <AdminNav counts={{ institutions: pendingInstitutions ?? 0, reports: openReports ?? 0, directory: pendingDirectory ?? 0 }} />
         <div className="mt-auto hidden flex-col gap-2 border-t border-white/10 pt-4 lg:flex">
           <p className="truncate text-xs text-white/60">{profile.email}</p>
+          <a href="/admin/account" className="text-sm font-medium text-white/80 hover:text-white">Change password</a>
           <form action="/auth/signout?to=admin" method="post">
             <button className="text-sm font-medium text-white/80 hover:text-white">Sign out</button>
           </form>
