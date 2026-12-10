@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
-import { alertEmail } from "@/lib/alerts";
+import { alertEmail, reportError } from "@/lib/alerts";
 import { SITE } from "@/lib/site";
 import { ENGAGEMENT_TYPES, labelFor } from "@/lib/expert-constants";
 import { DECLINE_REASONS, formatDay, formatInr } from "@/lib/request-constants";
@@ -315,6 +315,7 @@ export async function sendSignupAlert(profileId: string, kind: "expert" | "insti
     let rows: [string, string | null | undefined][] = [
       ["Name", person.full_name],
       ["Email", person.email],
+      ...(kind === "expert" ? ([["Payment", "Not paid yet (₹299). You'll get another email when they pay."]] as [string, string][]) : []),
     ];
     let title = `New expert: ${person.full_name?.trim() || person.email}`;
     let intro = "A new industry expert just signed up on InEdX. They still need to pay ₹299 to activate.";
@@ -360,6 +361,54 @@ export async function sendSignupAlert(profileId: string, kind: "expert" | "insti
       await sendEmail({ to, subject: title, html, text, idempotencyKey: `signup-${kind}-${profileId}-${to}` });
     }
   } catch (e) {
-    console.error("sendSignupAlert", e);
+    await reportError({ where: "Founder alert email failed (sendSignupAlert)", error: e });
+  }
+}
+
+/** An expert's ₹299 went through → the InEdX founders. Sent once per order. */
+export async function sendPaidAlert(orderId: string) {
+  try {
+    const admin = createAdminClient();
+    const { data: pay } = await admin
+      .from("payments")
+      .select("profile_id, amount_paise, receipt_no, razorpay_payment_id, paid_at, status, purpose, created_at")
+      .eq("razorpay_order_id", orderId)
+      .maybeSingle();
+    if (!pay || pay.status !== "paid" || pay.purpose !== "expert_membership" || !pay.profile_id) return;
+
+    const [{ data: person }, { count: paidExperts }] = await Promise.all([
+      admin.from("profiles").select("email, full_name, created_at").eq("id", pay.profile_id).maybeSingle(),
+      admin.from("expert_profiles").select("profile_id", { count: "exact", head: true }).eq("membership_status", "active"),
+    ]);
+    if (!person) return;
+
+    const ist = (iso: string | null | undefined) =>
+      iso ? `${new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST` : null;
+    const amount = `₹${Math.round(pay.amount_paise / 100).toLocaleString("en-IN")}`;
+    const name = person.full_name?.trim() || person.email;
+
+    const { html, text } = simpleEmail({
+      preheader: `${name} paid ${amount}.`,
+      badge: { text: `Paid ${amount}`, tone: "success" },
+      title: `✅ Expert paid: ${name}`,
+      intro: `${name} paid the ${amount} membership. Their account is now active and they can build their profile.`,
+      rows: [
+        ["Name", person.full_name],
+        ["Email", person.email],
+        ["Payment", `Paid ${amount}`],
+        ["Receipt no.", pay.receipt_no],
+        ["Razorpay payment ID", pay.razorpay_payment_id],
+        ["Paid on", ist(pay.paid_at)],
+        ["Signed up on", ist(person.created_at)],
+        ["Paid experts so far", paidExperts != null ? String(paidExperts) : null],
+      ],
+      cta: { href: adminUrl("payments"), label: "Open payments" },
+      reason: "You're receiving this because you're on the InEdX sign-up alert list.",
+    });
+    for (const to of signupAlertEmails()) {
+      await sendEmail({ to, subject: `✅ Paid ${amount}: ${name}`, html, text, idempotencyKey: `paid-${orderId}-${to}` });
+    }
+  } catch (e) {
+    await reportError({ where: "Founder alert email failed (sendPaidAlert)", error: e });
   }
 }

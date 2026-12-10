@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { reportError } from "@/lib/alerts";
 import { sendWelcomeEmail } from "@/lib/email";
+import { sendPaidAlert } from "@/lib/notify";
 import { capturePayment, fetchOrderPayments } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -52,7 +53,7 @@ export async function syncPendingPayments(profileId: string): Promise<PaymentChe
         p_raw: { source: "razorpay_check" },
       });
       if (error) throw new Error(error.message);
-      after(() => sendWelcomeEmail(o.razorpay_order_id));
+      after(() => Promise.all([sendWelcomeEmail(o.razorpay_order_id), sendPaidAlert(o.razorpay_order_id)]));
       return { ...result, activated: true };
     } catch (e) {
       await reportError({

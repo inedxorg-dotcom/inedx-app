@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendWelcomeEmail } from "@/lib/email";
+import { sendPaidAlert } from "@/lib/notify";
 import { reportError } from "@/lib/alerts";
 
 /**
@@ -49,6 +50,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ error: "Activation failed" }, { status: 500 });
   }
-  after(() => sendWelcomeEmail(orderId));
+  after(() => Promise.all([sendWelcomeEmail(orderId), sendPaidAlert(orderId)]));
   return NextResponse.json({ ok: true });
 }

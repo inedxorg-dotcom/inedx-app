@@ -14,17 +14,33 @@ const db = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/email", () => ({ sendEmail: async (m: (typeof sent.list)[number]) => void sent.list.push(m) }));
+const pay = vi.hoisted(() => ({
+  row: {
+    profile_id: "user-1",
+    amount_paise: 29900,
+    receipt_no: "INX-2026-000027",
+    razorpay_payment_id: "pay_ABC",
+    paid_at: "2026-12-10T12:58:00Z",
+    status: "paid",
+    purpose: "expert_membership",
+    created_at: "2026-12-10T12:57:00Z",
+  },
+}));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
     from: (table: string) => ({
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: table === "profiles" ? db.person : db.member }) }),
+        eq: () => {
+          const data = table === "profiles" ? db.person : table === "payments" ? pay.row : db.member;
+          // Awaiting the query directly gives the paid-experts count.
+          return { maybeSingle: async () => ({ data }), then: (ok: (v: unknown) => void) => ok({ count: 12 }) };
+        },
       }),
     }),
   }),
 }));
 
-const { sendSignupAlert, signupAlertEmails } = await import("@/lib/notify");
+const { sendPaidAlert, sendSignupAlert, signupAlertEmails } = await import("@/lib/notify");
 
 beforeEach(() => {
   sent.list = [];
@@ -55,5 +71,28 @@ describe("sign-up alerts", () => {
     expect(sent.list[0].html).toContain("Placement Officer");
     expect(sent.list[0].html).toContain("Bengaluru");
     expect(sent.list[0].html).toContain("waiting for review");
+  });
+
+  it("say a new expert has not paid yet", async () => {
+    await sendSignupAlert("user-1", "expert");
+    expect(sent.list[0].html).toContain("Not paid yet");
+  });
+
+  it("tell Raman when an expert pays, with receipt and running total", async () => {
+    await sendPaidAlert("order_1");
+    expect(sent.list).toHaveLength(1);
+    expect(sent.list[0].to).toBe("ramanpushkar@gmail.com");
+    expect(sent.list[0].subject).toBe("✅ Paid ₹299: Priya Sharma");
+    expect(sent.list[0].html).toContain("INX-2026-000027");
+    expect(sent.list[0].html).toContain("pay_ABC");
+    expect(sent.list[0].html).toContain("12");
+    expect(sent.list[0].idempotencyKey).toBe("paid-order_1-ramanpushkar@gmail.com");
+  });
+
+  it("stay quiet for an unpaid order", async () => {
+    pay.row.status = "created";
+    await sendPaidAlert("order_2");
+    expect(sent.list).toHaveLength(0);
+    pay.row.status = "paid";
   });
 });

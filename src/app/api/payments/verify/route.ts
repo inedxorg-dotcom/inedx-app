@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { verifyCheckoutSignature } from "@/lib/razorpay";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendWelcomeEmail } from "@/lib/email";
+import { sendPaidAlert } from "@/lib/notify";
 import { reportError } from "@/lib/alerts";
 
 const bodySchema = z.object({
@@ -55,6 +56,6 @@ export async function POST(request: Request) {
   }
 
   // Welcome email after the response, so checkout stays fast. Sent at most once per order.
-  after(() => sendWelcomeEmail(orderId));
+  after(() => Promise.all([sendWelcomeEmail(orderId), sendPaidAlert(orderId)]));
   return NextResponse.json({ ok: true, receipt });
 }
