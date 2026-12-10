@@ -299,7 +299,7 @@ export async function sendInstitutionVerifiedEmail(institutionId: string) {
 
 /** Who hears about every new sign-up. SIGNUP_ALERT_EMAILS (comma-separated) overrides the default. */
 export function signupAlertEmails() {
-  return (process.env.SIGNUP_ALERT_EMAILS || "ramanpushkar@gmail.com")
+  return (process.env.SIGNUP_ALERT_EMAILS || "ramanpushkar@gmail.com,ariartech@gmail.com")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);

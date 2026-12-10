@@ -49,16 +49,15 @@ beforeEach(() => {
 });
 
 describe("sign-up alerts", () => {
-  it("go to Raman by default, or to the list in SIGNUP_ALERT_EMAILS", () => {
-    expect(signupAlertEmails()).toEqual(["ramanpushkar@gmail.com"]);
+  it("go to Raman and Syed by default, or to the list in SIGNUP_ALERT_EMAILS", () => {
+    expect(signupAlertEmails()).toEqual(["ramanpushkar@gmail.com", "ariartech@gmail.com"]);
     process.env.SIGNUP_ALERT_EMAILS = "a@x.com, b@x.com";
     expect(signupAlertEmails()).toEqual(["a@x.com", "b@x.com"]);
   });
 
   it("tell Raman about a new expert, once per person", async () => {
     await sendSignupAlert("user-1", "expert");
-    expect(sent.list).toHaveLength(1);
-    expect(sent.list[0].to).toBe("ramanpushkar@gmail.com");
+    expect(sent.list.map((m) => m.to)).toEqual(["ramanpushkar@gmail.com", "ariartech@gmail.com"]);
     expect(sent.list[0].subject).toBe("New expert: Priya Sharma");
     expect(sent.list[0].html).toContain("priya@example.com");
     expect(sent.list[0].idempotencyKey).toBe("signup-expert-user-1-ramanpushkar@gmail.com");
@@ -80,8 +79,7 @@ describe("sign-up alerts", () => {
 
   it("tell Raman when an expert pays, with receipt and running total", async () => {
     await sendPaidAlert("order_1");
-    expect(sent.list).toHaveLength(1);
-    expect(sent.list[0].to).toBe("ramanpushkar@gmail.com");
+    expect(sent.list.map((m) => m.to)).toEqual(["ramanpushkar@gmail.com", "ariartech@gmail.com"]);
     expect(sent.list[0].subject).toBe("✅ Paid ₹299: Priya Sharma");
     expect(sent.list[0].html).toContain("INX-2026-000027");
     expect(sent.list[0].html).toContain("pay_ABC");
