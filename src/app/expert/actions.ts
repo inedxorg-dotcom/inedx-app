@@ -10,6 +10,7 @@ import { readResume } from "@/lib/resume-ai";
 import { reportError } from "@/lib/alerts";
 import { after } from "next/server";
 import { sendRequestReplyEmail } from "@/lib/notify";
+import { sendOpeningInterestAlert } from "@/lib/openings";
 
 export type ActionState = { error: string | null; ok?: boolean; at?: number };
 
@@ -459,4 +460,32 @@ export async function respondRequest(_prev: ActionState, fd: FormData): Promise<
   after(() => sendRequestReplyEmail(v.id));
   revalidatePath("/expert", "layout");
   return done();
+}
+
+// ---------- openings (posted by the InEdX team) ----------
+const openingSchema = z.object({
+  id: z.string().uuid(),
+  note: z.string().trim().max(2000, "Keep your message under 2000 characters."),
+});
+
+/** "I'm interested" on an opening (sending again updates the message). */
+export async function respondOpening(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = openingSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Please check your message.");
+  const { profile } = await requireExpert();
+  const supabase = await createClient();
+  const { data: isNew, error } = await supabase.rpc("respond_to_opening", { p_opening: parsed.data.id, p_note: parsed.data.note });
+  if (error) return fail(error.message);
+  if (isNew) after(() => sendOpeningInterestAlert(parsed.data.id, profile.id));
+  revalidatePath(`/expert/openings/${parsed.data.id}`);
+  return done();
+}
+
+export async function withdrawOpening(fd: FormData) {
+  await requireExpert();
+  const id = String(fd.get("id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("withdraw_from_opening", { p_opening: id });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/expert/openings/${id}`);
 }

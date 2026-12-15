@@ -16,6 +16,7 @@ import { Confetti } from "@/components/ui/confetti";
 import { ShareProfileButton } from "@/components/expert/share-profile";
 import {
   BookmarkIcon,
+  BriefcaseIcon,
   BuildingIcon,
   EyeIcon,
   InboxIcon,
@@ -53,6 +54,13 @@ const EXPERT_TABS: Tab[] = [
     tour: "nav-requests",
     icon: InboxIcon,
     match: (p) => p.startsWith("/expert/requests"),
+  },
+  {
+    href: "/expert/openings",
+    label: "Openings",
+    tour: "nav-openings",
+    icon: BriefcaseIcon,
+    match: (p) => p.startsWith("/expert/openings"),
   },
   {
     href: "/expert/account",
@@ -164,6 +172,11 @@ export function AppShell({
             title: "Requests",
             body: "When a verified institution invites you for a lecture, workshop or FDP, it shows here. Accept or decline with one tap.",
           },
+          {
+            target: "nav-openings",
+            title: "Openings",
+            body: "Training and teaching work shared by the InEdX team. Tap \"I'm interested\" on the ones you want.",
+          },
           { target: "help", title: "Help, any time", body: "Answers to common questions, our contact details, and this tour again." },
           { target: "me", title: "Your account", body: "Your public profile, payment receipt and sign out are all here." },
         ]
@@ -195,7 +208,7 @@ export function AppShell({
 
             {tabs.length > 0 && (
               <nav aria-label="Main" className="hidden h-full items-stretch lg:flex">
-                {(variant === "expert" ? tabs.slice(0, 3) : tabs).map((t) => (
+                {(variant === "expert" ? tabs.filter((t) => t.href !== "/expert/account") : tabs).map((t) => (
                   <TopTab key={t.href} tab={t} active={t.match(pathname)} count={badges[t.href] ?? 0} />
                 ))}
               </nav>

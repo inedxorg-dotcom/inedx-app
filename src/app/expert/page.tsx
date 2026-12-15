@@ -6,7 +6,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { VerifiedTick } from "@/components/ui/badge";
 import { HeroCover } from "@/components/expert/profile-hero";
 import { ShareProfileButton } from "@/components/expert/share-profile";
-import { ChevronRight, EyeIcon, UploadIcon } from "@/components/app/icons";
+import { BriefcaseIcon, ChevronRight, EyeIcon, UploadIcon } from "@/components/app/icons";
+import { postedOn, type OpeningRow } from "@/lib/opening-format";
 import { ActivityFeed, WeekStats, type Activity } from "@/components/expert/activity-feed";
 import { createClient } from "@/lib/supabase/server";
 import { ENGAGEMENT_TYPES, labelFor } from "@/lib/expert-constants";
@@ -22,10 +23,14 @@ export default async function ExpertHome() {
   const todo = strength.items.filter((i) => !i.done);
   const name = displayName(profile.full_name) ?? "Your name";
   const supabase = await createClient();
-  const [{ data: reqs }, { data: act }] = await Promise.all([
+  const [{ data: reqs }, { data: act }, { data: openRows }, { data: reads }] = await Promise.all([
     supabase.rpc("list_requests", { p_scope: "expert" }),
     supabase.rpc("expert_activity"),
+    supabase.from("openings").select("id, title, body, status, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(10),
+    supabase.from("opening_reads").select("opening_id").eq("profile_id", profile.id),
   ]);
+  const seen = new Set((reads ?? []).map((r) => r.opening_id as string));
+  const newOpenings = ((openRows ?? []) as OpeningRow[]).filter((o) => !seen.has(o.id));
   const waiting = ((reqs ?? []) as RequestRow[]).filter((r) => r.status === "sent");
   const activity = (act as Activity | null) ?? null;
   const share = expert.is_public ? (
@@ -84,6 +89,20 @@ export default async function ExpertHome() {
             <ChevronRight className="size-5 shrink-0 text-white/80" />
           </Link>
         )}
+
+        {newOpenings.slice(0, 2).map((o) => (
+          <Link key={o.id} href={`/expert/openings/${o.id}`} className="group flex items-center gap-3.5 rounded-2xl bg-navy p-4 text-white transition active:scale-[0.99] sm:p-5">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15">
+              <BriefcaseIcon className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold tracking-wide text-[#FEC84B] uppercase">New opening</span>
+              <span className="block truncate text-[15px] font-semibold">{o.title}</span>
+              <span className="block truncate text-sm text-white/75">Posted {postedOn(o.created_at)} · Tap to see details</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-white/80" />
+          </Link>
+        ))}
 
         <WeekStats a={activity} waiting={waiting.length} />
 

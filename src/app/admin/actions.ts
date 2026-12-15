@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendVerifiedEmail } from "@/lib/email";
 import { sendInstitutionVerifiedEmail } from "@/lib/notify";
+import { sendOpeningEmails } from "@/lib/openings";
 
 function str(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
@@ -106,4 +107,34 @@ export async function checkExpertPayment(form: FormData) {
   revalidatePath("/admin/payments");
   revalidatePath("/admin");
   redirect(`/admin/experts?filter=${encodeURIComponent(str(form, "filter") || "pending_payment")}&checked=${result}`);
+}
+
+/** Openings → "Post": saves the opening, then emails every expert after the page responds. */
+export async function postOpening(form: FormData) {
+  await requireAdmin();
+  const title = str(form, "title").slice(0, 140);
+  const body = str(form, "body").slice(0, 8000);
+  if (title.length < 3) throw new Error("Add a title.");
+  if (body.length < 10) throw new Error("Add the details.");
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("admin_post_opening", { p_title: title, p_body: body });
+  if (error) throw new Error(error.message);
+  if (str(form, "email") === "on") after(() => sendOpeningEmails(id as string));
+  revalidatePath("/admin/openings");
+  revalidatePath("/expert", "layout");
+  redirect(`/admin/openings/${id}?posted=1`);
+}
+
+export async function setOpeningStatus(form: FormData) {
+  const id = str(form, "openingId");
+  await run("admin_set_opening_status", { p_opening: id, p_status: str(form, "status") }, ["/admin/openings", `/admin/openings/${id}`]);
+  revalidatePath("/expert", "layout");
+}
+
+/** Openings → "Send remaining": emails the experts who haven't had it yet (after a limit or an error). */
+export async function resendOpeningEmails(form: FormData) {
+  await requireAdmin();
+  const id = str(form, "openingId");
+  after(() => sendOpeningEmails(id));
+  revalidatePath(`/admin/openings/${id}`);
 }

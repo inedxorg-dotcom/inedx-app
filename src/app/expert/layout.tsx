@@ -10,16 +10,21 @@ export default async function ExpertLayout({ children }: { children: React.React
   const { profile, expert } = await requireExpert(true);
   const paid = expert.membership_status === "active";
 
-  // New requests waiting for a reply: shown as a count on the Requests tab.
+  // New requests waiting for a reply, and openings not opened yet: counts on their tabs.
   let waiting = 0;
+  let unread = 0;
   if (paid) {
     const supabase = await createClient();
-    const { count } = await supabase
-      .from("engagement_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("expert_id", profile.id)
-      .eq("status", "sent");
+    const [{ count }, { data: openings }] = await Promise.all([
+      supabase
+        .from("engagement_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("expert_id", profile.id)
+        .eq("status", "sent"),
+      supabase.rpc("unread_openings"),
+    ]);
     waiting = count ?? 0;
+    unread = typeof openings === "number" ? openings : 0;
   }
 
   return (
@@ -32,7 +37,7 @@ export default async function ExpertLayout({ children }: { children: React.React
       slug={expert.slug}
       isPublic={expert.is_public}
       paid={paid}
-      badges={{ "/expert/requests": waiting }}
+      badges={{ "/expert/requests": waiting, "/expert/openings": unread }}
     >
       {children}
     </AppShell>
