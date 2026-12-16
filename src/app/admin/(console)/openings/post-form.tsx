@@ -14,7 +14,7 @@ function Submit() {
   );
 }
 
-/** Admin → Openings: write an opening and send it to every expert. */
+/** Admin → Openings: write an opening and send it to every paid expert. */
 export function PostOpeningForm({ action, experts }: { action: (fd: FormData) => Promise<void>; experts: number }) {
   return (
     <form
@@ -22,8 +22,8 @@ export function PostOpeningForm({ action, experts }: { action: (fd: FormData) =>
       onSubmit={(e) => {
         const email = (e.currentTarget.elements.namedItem("email") as HTMLInputElement).checked;
         const msg = email
-          ? `Post this opening? Every expert will see it in the app, and ${experts} expert${experts === 1 ? "" : "s"} will get it by email. Emails can't be taken back.`
-          : "Post this opening? Every expert will see it in the app (no email).";
+          ? `Post this opening? Paid experts will see it in the app, and ${experts} paid expert${experts === 1 ? "" : "s"} will get it by email. Emails can't be taken back.`
+          : "Post this opening? Paid experts will see it in the app (no email).";
         if (!window.confirm(msg)) e.preventDefault();
       }}
       className="flex flex-col gap-4"
@@ -42,8 +42,8 @@ export function PostOpeningForm({ action, experts }: { action: (fd: FormData) =>
       <label className="flex items-start gap-3 rounded-lg bg-canvas px-3.5 py-3 text-[15px] text-ink">
         <input type="checkbox" name="email" defaultChecked className="mt-1 size-4 accent-brand" />
         <span>
-          <span className="font-semibold">Also email all {experts} experts</span>
-          <span className="block text-sm text-muted">Paid and unpaid. Unpaid experts are asked to activate their membership to respond.</span>
+          <span className="font-semibold">Also email all {experts} paid experts</span>
+          <span className="block text-sm text-muted">Only experts who have paid the ₹299 membership. Unpaid experts are not emailed.</span>
         </span>
       </label>
       <Submit />

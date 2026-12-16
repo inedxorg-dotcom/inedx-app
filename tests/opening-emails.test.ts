@@ -63,12 +63,13 @@ beforeEach(() => {
 });
 
 describe("opening emails", () => {
-  it("emails every expert with an email address, in batches of 100", async () => {
+  it("emails every paid expert with an email address, in batches of 100, never unpaid ones", async () => {
     await sendOpeningEmails("op-1");
-    expect(calls).toBe(3);
-    expect(delivered.length).toBe(229);
-    expect(new Set(delivered).size).toBe(229);
-    expect(db.updates.at(-1)).toMatchObject({ email_sent: 229 });
+    expect(calls).toBe(2);
+    expect(delivered.length).toBe(114);
+    expect(new Set(delivered).size).toBe(114);
+    expect(delivered.every((e) => Number(e.slice(1).split("@")[0]) % 2 === 1)).toBe(true); // odd = paid in this fake data
+    expect(db.updates.at(-1)).toMatchObject({ email_sent: 114 });
   });
 
   it("stops at the daily limit, then 'Send remaining' carries on without repeats", async () => {
@@ -80,8 +81,8 @@ describe("opening emails", () => {
 
     quotaAfterCalls = Infinity;
     await sendOpeningEmails("op-1");
-    expect(delivered.length).toBe(229);
-    expect(new Set(delivered).size).toBe(229);
+    expect(delivered.length).toBe(114);
+    expect(new Set(delivered).size).toBe(114);
   });
 
   it("sends nothing for a closed opening", async () => {

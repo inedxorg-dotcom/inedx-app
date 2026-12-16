@@ -30,7 +30,7 @@ export default async function AdminOpenings() {
       .select("id, title, status, created_at, email_total, email_sent, email_note, interests:opening_interests(count)")
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("expert_profiles").select("profile_id", { count: "exact", head: true }),
+    supabase.from("expert_profiles").select("profile_id", { count: "exact", head: true }).eq("membership_status", "active"),
   ]);
   const rows = (data ?? []) as unknown as Row[];
 
@@ -39,7 +39,7 @@ export default async function AdminOpenings() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Openings</h1>
         <p className="text-sm text-muted">
-          Post a requirement for all experts. It shows in their app with a red dot, and goes to their email.
+          Post a requirement for paid experts. It shows in their app with a red dot, and goes to their email.
         </p>
       </div>
 

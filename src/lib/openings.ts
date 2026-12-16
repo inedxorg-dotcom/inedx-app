@@ -6,7 +6,7 @@ import { simpleEmail, signupAlertEmails } from "@/lib/notify";
 import { sendEmail } from "@/lib/email";
 
 /*
- * Openings posted by the InEdX team → every expert by email.
+ * Openings posted by the InEdX team → every PAID expert by email (unpaid experts are not emailed).
  *
  * Sent through Resend's batch endpoint (up to 100 emails a call). Each batch that
  * goes through is written to opening_emails, so if sending stops part-way (a daily
@@ -64,7 +64,7 @@ async function sendBatch(items: { to: string; subject: string; html: string; tex
   }
 }
 
-/** Email an opening to every expert who hasn't had it yet. Never throws. */
+/** Email an opening to every paid expert who hasn't had it yet. Never throws. */
 export async function sendOpeningEmails(openingId: string) {
   const admin = createAdminClient();
   try {
@@ -77,7 +77,7 @@ export async function sendOpeningEmails(openingId: string) {
       .eq("profile.status", "active")
       .eq("profile.role", "expert");
     const everyone: Recipient[] = ((experts ?? []) as unknown as { membership_status: string; profile: { id: string; email: string | null; full_name: string | null } }[])
-      .filter((e) => e.profile?.email)
+      .filter((e) => e.profile?.email && e.membership_status === "active") // paid members only
       .map((e) => ({ id: e.profile.id, email: e.profile.email!, full_name: e.profile.full_name, paid: e.membership_status === "active" }));
 
     const { data: done } = await admin.from("opening_emails").select("profile_id").eq("opening_id", openingId);

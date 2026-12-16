@@ -3,9 +3,6 @@ import { redirect } from "next/navigation";
 import { requireExpert } from "@/lib/expert";
 import { syncPendingPayments } from "@/lib/payments";
 import { PayButton } from "@/components/expert/pay-button";
-import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { BriefcaseIcon, ChevronRight } from "@/components/app/icons";
 
 export const metadata: Metadata = { title: "Activate your membership" };
 
@@ -27,14 +24,6 @@ export default async function ActivatePage() {
   const check = await syncPendingPayments(profile.id);
   if (check.activated) redirect("/expert/setup?welcome=1");
 
-  // Openings the team has shared: seeing real work is the best reason to join.
-  const supabase = await createClient();
-  const { data: openings } = await supabase
-    .from("openings")
-    .select("id, title, created_at")
-    .eq("status", "open")
-    .order("created_at", { ascending: false })
-    .limit(3);
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
@@ -72,23 +61,6 @@ export default async function ActivatePage() {
           <PayButton triedBefore={check.pending > 0} />
         </div>
       </section>
-
-      {(openings ?? []).length > 0 && (
-        <section className="surface overflow-hidden">
-          <h2 className="px-5 pt-4 pb-1 text-[15px] font-semibold text-ink">Open now for members</h2>
-          <ul className="pb-1.5">
-            {(openings ?? []).map((o) => (
-              <li key={o.id}>
-                <Link href={`/expert/openings/${o.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-canvas/60">
-                  <BriefcaseIcon className="size-5 shrink-0 text-brand" />
-                  <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{o.title}</span>
-                  <ChevronRight className="size-4 shrink-0 text-subtle" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <p className="text-center text-xs leading-relaxed text-subtle">
         By paying you agree to the InEdX{" "}
