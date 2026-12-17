@@ -37,8 +37,8 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b bg-white transition-colors",
-        scrolled || open ? "border-line" : "border-transparent",
+        "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
+        open ? "border-line bg-white" : scrolled ? "border-line/70 bg-white/80 shadow-[0_6px_24px_-16px_rgb(16_24_40/0.25)] backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-transparent",
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-6">
@@ -48,7 +48,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-[15px] font-medium text-ink-2 hover:bg-canvas hover:text-ink">
+            <Link key={n.href} href={n.href} className="rounded-full px-3.5 py-2 text-[15px] font-medium text-ink-2 transition-colors hover:bg-ink/5 hover:text-ink">
               {n.label}
             </Link>
           ))}
@@ -90,20 +90,21 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col overflow-y-auto bg-white px-5 pt-2 pb-8 lg:hidden">
+        <div id="mobile-menu" className="menu-origin fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col overflow-y-auto bg-white px-5 pt-2 pb-8 lg:hidden">
           <nav aria-label="Mobile" className="flex flex-col">
-            {NAV.map((n) => (
+            {NAV.map((n, i) => (
               <Link
                 key={n.href}
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-line py-4 text-lg font-semibold text-ink"
+                className="menu-item border-b border-line py-4 text-lg font-semibold text-ink"
+                style={{ animationDelay: `${120 + i * 45}ms` }}
               >
                 {n.label}
               </Link>
             ))}
           </nav>
-          <div className="mt-auto flex flex-col gap-3 pt-8">
+          <div className="menu-item mt-auto flex flex-col gap-3 pt-8" style={{ animationDelay: "360ms" }}>
             <InstallButton label="Get the InEdX app" className="h-12 justify-center rounded-full text-base" />
             {signedIn ? (
               <Link href="/home" className="h-12 rounded-full bg-brand text-center text-base font-semibold leading-[48px] text-white">

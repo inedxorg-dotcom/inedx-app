@@ -1,0 +1,28 @@
+# InEdX
+
+> InEdX (inedx.org) is an India-wide network that connects universities, colleges and educational institutions with verified industry experts for guest lectures, workshops, faculty development programmes (FDPs), curriculum review, mentoring and placement training. Based in Bengaluru, Karnataka, India.
+
+## Key facts
+
+- Who it is for: industry professionals (working or retired) who want to teach, mentor or advise; and universities, colleges and educational institutions in India.
+- Experts: pay a one-time ₹299 expert membership for a professional profile, AI-assisted profile setup from a resume, a shareable public profile link, and session requests from verified institutions. InEdX takes 0% commission on experts' fees.
+- Institutions: verified institutions currently pay no fee. They register with an official institution email address and are verified through their email domain or by the InEdX team.
+- Verification: experts are reviewed before receiving a verified blue tick; every institution is verified before it can contact experts.
+- Privacy: experts' phone numbers and emails are never public. Contact details are shared only when an expert accepts a request.
+- Fees for sessions are agreed directly between the expert and the institution.
+- Engagement types: guest lectures, workshops, faculty development programmes (FDPs), curriculum review, mentoring and projects, placement training. Online or on campus.
+
+## How it works
+
+- For experts: create a profile (AI fills it from your resume) → get discovered by verified institutions → accept requests and teach.
+- For institutions: register with your official email and get verified → search experts by topic, industry, city, language and format → send a session request; contact details are shared once the expert accepts.
+
+## Pages
+
+- [Home](https://inedx.org/): overview, pricing and FAQ
+- [Join as an expert](https://inedx.org/signup?as=expert)
+- [Register an institution](https://inedx.org/signup?as=institution)
+- [Contact](https://inedx.org/contact): support@inedx.org
+- [Terms of Service](https://inedx.org/terms)
+- [Privacy Policy](https://inedx.org/privacy)
+- [Cancellation & Refund Policy](https://inedx.org/refunds)
