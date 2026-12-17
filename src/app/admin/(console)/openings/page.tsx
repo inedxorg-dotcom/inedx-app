@@ -18,7 +18,7 @@ type Row = {
   email_total: number;
   email_sent: number;
   email_note: string | null;
-  contact: { email: string; phone: string } | null;
+  contact: { email: string | null; phone: string | null } | null;
 };
 
 export default async function AdminOpenings() {
@@ -79,8 +79,8 @@ export default async function AdminOpenings() {
                   <td className="px-4 py-3 text-muted">
                     {r.contact ? (
                       <>
-                        <span className="block">{r.contact.email}</span>
-                        <span className="block">{r.contact.phone}</span>
+                        {r.contact.email && <span className="block">{r.contact.email}</span>}
+                        {r.contact.phone && <span className="block">{r.contact.phone}</span>}
                       </>
                     ) : (
                       "—"

@@ -2,18 +2,21 @@ import { OPENING_DISCLAIMER, phoneDigits, type OpeningContact } from "@/lib/open
 
 /** Who to contact for an opening, with the InEdX disclaimer. Paid experts only. */
 export function OpeningContactCard({ contact }: { contact: OpeningContact | null }) {
-  const wa = contact ? phoneDigits(contact.phone).replace(/^\+/, "") : "";
+  const wa = contact?.phone ? phoneDigits(contact.phone).replace(/^\+/, "") : "";
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-[17px] font-bold tracking-tight text-ink">Contact for this requirement</h2>
-      {contact ? (
-        <dl className="grid gap-3 rounded-lg bg-canvas px-4 py-3.5 text-[15px] sm:grid-cols-2">
+      {contact && (contact.email || contact.phone) ? (
+        <dl className={`grid gap-3 rounded-lg bg-canvas px-4 py-3.5 text-[15px] ${contact.email && contact.phone ? "sm:grid-cols-2" : ""}`}>
+          {contact.email && (
           <div className="min-w-0">
             <dt className="text-xs font-semibold text-muted uppercase">Email</dt>
             <dd className="mt-0.5 break-all">
               <a href={`mailto:${contact.email}`} className="font-semibold text-brand">{contact.email}</a>
             </dd>
           </div>
+          )}
+          {contact.phone && (
           <div>
             <dt className="text-xs font-semibold text-muted uppercase">Phone</dt>
             <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
@@ -25,6 +28,7 @@ export function OpeningContactCard({ contact }: { contact: OpeningContact | null
               )}
             </dd>
           </div>
+          )}
         </dl>
       ) : (
         <p className="rounded-lg bg-canvas px-4 py-3.5 text-[15px] text-ink-2">The contact details are in the requirement above.</p>

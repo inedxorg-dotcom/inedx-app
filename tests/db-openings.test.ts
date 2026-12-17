@@ -13,6 +13,8 @@ beforeAll(async () => {
   const db = await setup();
   await db.exec(fs.readFileSync(path.join(dir, "0008_openings.sql"), "utf8")); // safe to run twice
   await db.exec(fs.readFileSync(path.join(dir, "0009_opening_contacts.sql"), "utf8"));
+  await db.exec(fs.readFileSync(path.join(dir, "0010_opening_contact_optional.sql"), "utf8"));
+  await db.exec(fs.readFileSync(path.join(dir, "0010_opening_contact_optional.sql"), "utf8")); // safe to run twice
   const as = async (role: "anon" | "authenticated", sub: string | null, sql: string, params: unknown[] = [], aal = "aal1"): Promise<any[]> => {
     await db.exec(`set role ${role}; select set_config('test.sub', '${sub ?? ""}', false); select set_config('test.aal', '${aal}', false);`);
     try { return (await db.query(sql, params)).rows; } finally { await db.exec("reset role; select set_config('test.sub','',false); select set_config('test.aal','',false);"); }
@@ -34,13 +36,21 @@ beforeAll(async () => {
 
   const post = "select public.admin_post_opening('Corporate Trainers, Bengaluru', 'Classroom training, Feb 2027. ₹12,000 per day.', 'HR@Acme.edu', '+91 98765 43210') id";
   ok((await err("authenticated", ADMIN, "select public.admin_post_opening('Trainers wanted', 'Classroom training, Feb 2027.', 'not-an-email', '+91 98765 43210')", [], "aal2"))?.includes("email"), "a contact email is required");
-  ok((await err("authenticated", ADMIN, "select public.admin_post_opening('Trainers wanted', 'Classroom training, Feb 2027.', 'hr@acme.edu', '12')", [], "aal2"))?.includes("phone"), "a contact phone is required");
+  ok((await err("authenticated", ADMIN, "select public.admin_post_opening('Trainers wanted', 'Classroom training, Feb 2027.', 'hr@acme.edu', '12')", [], "aal2"))?.includes("phone"), "a bad phone is refused");
+  ok((await err("authenticated", ADMIN, "select public.admin_post_opening('Trainers wanted', 'Classroom training, Feb 2027.', '', null)", [], "aal2"))?.includes("email or phone"), "email or phone is needed");
+  const phoneOnly = (await as("authenticated", ADMIN, "select public.admin_post_opening('Phone only one', 'Classroom training, Feb 2027.', '', '98765 43210') id", [], "aal2"))[0].id;
+  const emailOnly = (await as("authenticated", ADMIN, "select public.admin_post_opening('Email only one', 'Classroom training, Feb 2027.', 'a@b.in', '  ') id", [], "aal2"))[0].id;
+  const po = (await db.query<any>("select email, phone from public.opening_contacts where opening_id = $1", [phoneOnly])).rows[0];
+  const eo = (await db.query<any>("select email, phone from public.opening_contacts where opening_id = $1", [emailOnly])).rows[0];
+  ok(po.email === null && po.phone === "98765 43210", "phone-only contact is saved");
+  ok(eo.email === "a@b.in" && eo.phone === null, "email-only contact is saved");
+  await db.exec(`delete from public.openings where id in ('${phoneOnly}', '${emailOnly}')`);
   ok((await err("authenticated", ADMIN, post, [], "aal1"))?.includes("Not allowed"), "admin without the authenticator code can't post");
   ok((await err("authenticated", PAID, post, [], "aal2"))?.includes("Not allowed"), "experts can't post");
   ok((await err("authenticated", PAID, "insert into public.openings (title, body) values ('Fake opening', 'Pay me first please')"))?.includes("permission"), "experts can't write openings directly");
   const id = (await as("authenticated", ADMIN, post, [], "aal2"))[0].id;
   ok(id, "admin posts an opening");
-  ok((await db.query("select count(*)::int c from public.audit_log where action = 'opening_posted'")).rows[0] && ((await db.query<{ c: number }>("select count(*)::int c from public.audit_log where action = 'opening_posted'")).rows[0].c === 1), "posting is in the audit log");
+  ok((await db.query<{ c: number }>("select count(*)::int c from public.audit_log where action = 'opening_posted' and target_id = $1", [String(id)])).rows[0].c === 1, "posting is in the audit log");
 
   ok((await as("authenticated", PAID, "select id from public.openings")).length === 1, "paid experts see openings");
   const c = await as("authenticated", PAID, "select email, phone from public.opening_contacts where opening_id = $1", [id]);

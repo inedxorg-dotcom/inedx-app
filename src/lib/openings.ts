@@ -33,7 +33,7 @@ export function openingEmail(
     badge: { text: "New opening", tone: "brand" },
     title: o.title,
     intro: `Hi ${first(r.full_name) ?? "there"}, the InEdX team has posted a new opening for experts. Here are the details.`,
-    rows: r.paid && contact ? [["Contact email", contact.email], ["Contact phone", contact.phone]] : [],
+    rows: r.paid && contact ? [["Contact email", contact.email ?? ""], ["Contact phone", contact.phone ?? ""]] : [],
     quote: o.body,
     cta: { href: `/expert/openings/${o.id}`, label: "View opening" },
     footnote: r.paid

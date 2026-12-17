@@ -76,8 +76,8 @@ export default async function AdminOpening({ params, searchParams }: { params: P
         <h2 className="mb-3 text-lg font-semibold">Contact shown to paid experts</h2>
         {contact ? (
           <p className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
-            <a href={`mailto:${contact.email}`} className="text-brand">{contact.email}</a>
-            <a href={`tel:${contact.phone}`} className="text-brand">{contact.phone}</a>
+            {contact.email && <a href={`mailto:${contact.email}`} className="text-brand">{contact.email}</a>}
+            {contact.phone && <a href={`tel:${contact.phone}`} className="text-brand">{contact.phone}</a>}
           </p>
         ) : (
           <p className="text-sm text-muted">No separate contact (posted before contacts were added).</p>

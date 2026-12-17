@@ -25,6 +25,14 @@ export function PostOpeningForm({ action, experts }: { action: (fd: FormData) =>
         const msg = email
           ? `Post this opening? Paid experts will see it in the app, and ${experts} paid expert${experts === 1 ? "" : "s"} will get it by email. Emails can't be taken back.`
           : "Post this opening? Paid experts will see it in the app (no email).";
+        const f = e.currentTarget.elements;
+        const hasEmail = (f.namedItem("contact_email") as HTMLInputElement).value.trim();
+        const hasPhone = (f.namedItem("contact_phone") as HTMLInputElement).value.trim();
+        if (!hasEmail && !hasPhone) {
+          e.preventDefault();
+          window.alert("Add a contact email or phone number (at least one).");
+          return;
+        }
         if (!window.confirm(msg)) e.preventDefault();
       }}
       className="flex flex-col gap-4"
@@ -41,11 +49,11 @@ export function PostOpeningForm({ action, experts }: { action: (fd: FormData) =>
         hint="Line breaks are kept. Shown to every paid expert."
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input name="contact_email" type="email" label="Contact email" required maxLength={200} placeholder="hr@institution.edu" hint="Experts write here directly." />
-        <Input name="contact_phone" type="tel" label="Contact phone" required minLength={7} maxLength={40} placeholder="+91 98765 43210" hint="Experts call or WhatsApp this number." />
+        <Input name="contact_email" type="email" label="Contact email (optional)" maxLength={200} placeholder="hr@institution.edu" hint="Experts write here directly." />
+        <Input name="contact_phone" type="tel" label="Contact phone (optional)" minLength={7} maxLength={40} placeholder="+91 98765 43210" hint="Give at least one: email, phone, or both." />
       </div>
       <p className="rounded-lg bg-canvas px-3.5 py-3 text-sm text-muted">
-        Paid experts see the email and phone with this note: <span className="text-ink-2">&ldquo;{OPENING_DISCLAIMER}&rdquo;</span>
+        Paid experts see only the contact you fill in, with this note: <span className="text-ink-2">&ldquo;{OPENING_DISCLAIMER}&rdquo;</span>
       </p>
       <label className="flex items-start gap-3 rounded-lg bg-canvas px-3.5 py-3 text-[15px] text-ink">
         <input type="checkbox" name="email" defaultChecked className="mt-1 size-4 accent-brand" />
