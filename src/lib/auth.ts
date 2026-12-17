@@ -38,6 +38,13 @@ export const getSession = cache(async () => {
   return { user, profile: (row as Profile | null) ?? null };
 });
 
+/** Just "is someone signed in?" (no database query). For public pages that only switch a button. */
+export async function getSignedInUserId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return (data?.claims?.sub as string | undefined) ?? null;
+}
+
 /** Where a signed-in user belongs. */
 export function homePathFor(profile: Profile | null): string {
   if (!profile) return "/login";

@@ -103,26 +103,3 @@ export function Tilt({ children, className, max = 7 }: { children: React.ReactNo
     </div>
   );
 }
-
-/** Spotlight: a soft glow follows the pointer inside any child marked data-spot. One listener for the whole group. */
-export function SpotlightGroup({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !canAnimate()) return;
-    const move = (e: PointerEvent) => {
-      const card = (e.target as HTMLElement).closest<HTMLElement>("[data-spot]");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--sx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--sy", `${e.clientY - r.top}px`);
-    };
-    el.addEventListener("pointermove", move);
-    return () => el.removeEventListener("pointermove", move);
-  }, []);
-  return (
-    <div ref={ref} className={className}>
-      {children}
-    </div>
-  );
-}

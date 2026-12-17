@@ -66,10 +66,10 @@ export function AudienceSteps({ sets }: { sets: StepSet[] }) {
         <div key={s.id} role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={active !== i} className="w-full">
           <ol className="relative mt-12 grid gap-5 md:grid-cols-3 md:gap-6">
             {/* the line joining the three steps */}
-            <span aria-hidden="true" className="absolute top-[52px] right-[16%] left-[16%] hidden h-px bg-[linear-gradient(90deg,transparent,var(--color-line-strong)_15%,var(--color-line-strong)_85%,transparent)] md:block" />
+            <span aria-hidden="true" className="absolute top-[52px] right-[16%] left-[16%] hidden h-px bg-line-strong md:block" />
             {s.steps.map(([t, b], n) => (
               <li key={t} className="step-in surface relative flex flex-col items-start gap-3 p-6 md:items-center md:text-center" style={{ animationDelay: `${n * 90}ms` }}>
-                <span className="relative flex size-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,var(--color-brand),var(--color-navy))] text-lg font-extrabold text-white shadow-[0_10px_24px_-10px_rgb(32_63_190/0.8)]">
+                <span className="relative flex size-12 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-white">
                   {n + 1}
                 </span>
                 <h3 className="text-lg font-bold tracking-tight text-ink">{t}</h3>

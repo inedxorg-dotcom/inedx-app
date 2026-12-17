@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 /*
  * The hero scene: an expert profile, an institution's request and the "accepted" moment,
  * layered in 3D. It follows the pointer (mouse / trackpad) and floats gently on phones.
- * Effects: search expand, skeleton handoff, button-to-progress, velocity tilt.
+ * It plays once: search, profile loads, request arrives, accepted.
  * The person and institution shown are samples, not real accounts.
  */
 
@@ -36,20 +36,13 @@ export function HeroStage({ className }: { className?: string }) {
       setPhase("accepted");
       return;
     }
-    const timers: number[] = [];
-    const at = (ms: number, p: Phase) => timers.push(window.setTimeout(() => setPhase(p), ms));
-    const run = (offset: number) => {
-      at(offset + 0, "pending");
-      at(offset + 2600, "progress");
-      at(offset + 3700, "accepted");
-    };
-    at(0, "loading");
-    run(900);
-    const loop = window.setInterval(() => run(0), 8200);
-    return () => {
-      timers.forEach(clearTimeout);
-      clearInterval(loop);
-    };
+    // Play once, then rest on the final frame: no endless motion, no wasted battery.
+    const timers = [
+      window.setTimeout(() => setPhase("pending"), 900),
+      window.setTimeout(() => setPhase("progress"), 3200),
+      window.setTimeout(() => setPhase("accepted"), 4300),
+    ];
+    return () => timers.forEach(clearTimeout);
   }, []);
 
   // 3D: the scene turns toward the pointer and leans with its speed.
@@ -122,14 +115,8 @@ export function HeroStage({ className }: { className?: string }) {
         style={{ width: STAGE_W, height: STAGE_H, transform: `translateX(-50%) scale(var(--s, 1))` }}
         aria-hidden="true"
       >
-        {/* Glow and floor sit behind the 3D scene */}
-        <div className="absolute inset-x-6 top-10 bottom-4 rounded-[48px] bg-[radial-gradient(60%_60%_at_60%_40%,rgb(32_63_190/0.22),transparent_70%),radial-gradient(45%_45%_at_25%_75%,rgb(19_163_138/0.2),transparent_70%)] blur-2xl" />
-
-        <div className="stage-float absolute inset-0 [perspective:1400px]">
+        <div className="absolute inset-0 [perspective:1400px]">
           <div ref={scene} className="hero-scene absolute inset-0 [transform-style:preserve-3d]">
-            {/* floor grid for depth */}
-            <div className="absolute inset-x-4 top-[38%] bottom-0 rounded-[40px] border border-brand/10 bg-[linear-gradient(rgb(32_63_190/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(32_63_190/0.06)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(70%_70%_at_50%_40%,#000,transparent)] [transform:translateZ(-80px)_rotateX(58deg)]" />
-
             {/* Search expand */}
             <div className="layer absolute top-4 left-6 [--z:70px]">
               <div className="search-expand flex h-12 items-center gap-2.5 overflow-hidden rounded-full bg-white pr-5 pl-3.5 shadow-[0_18px_40px_-16px_rgb(16_24_40/0.35)] ring-1 ring-line">
@@ -147,10 +134,10 @@ export function HeroStage({ className }: { className?: string }) {
             {/* Expert profile: skeleton hands off to the real card */}
             <div className="layer absolute top-[84px] left-4 w-[300px] [--z:10px]">
               <div className="relative overflow-hidden rounded-[22px] bg-white shadow-[0_40px_80px_-30px_rgb(11_31_102/0.45)] ring-1 ring-line">
-                <div className="h-[74px] bg-[linear-gradient(120deg,#0b1f66,#203fbe_55%,#13a38a)]" />
+                <div className="h-[74px] bg-navy" />
                 <div className="relative px-5 pb-5">
                   <div className="-mt-9 flex items-end justify-between">
-                    <span className={cn("flex size-[72px] items-center justify-center rounded-full border-4 border-white text-2xl font-extrabold text-white transition-colors duration-500", loaded ? "bg-[linear-gradient(135deg,#13a38a,#203fbe)]" : "skeleton bg-canvas")}>
+                    <span className={cn("flex size-[72px] items-center justify-center rounded-full border-4 border-white text-2xl font-extrabold text-white transition-colors duration-500", loaded ? "bg-teal" : "skeleton bg-canvas")}>
                       <span className={cn("transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")}>AR</span>
                     </span>
                     <span className={cn("mb-1 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-bold tracking-wide text-teal-text uppercase transition-opacity duration-500", loaded ? "opacity-100" : "opacity-0")}>Sample profile</span>
@@ -249,14 +236,6 @@ export function HeroStage({ className }: { className?: string }) {
                   <span className="block text-[13.5px] font-bold">Session confirmed</span>
                   <span className="block text-xs text-white/70">Contact details now shared</span>
                 </span>
-              </div>
-            </div>
-
-            {/* 0% commission chip */}
-            <div className="layer absolute top-[30px] right-6 [--z:40px]">
-              <div className="rounded-2xl bg-white px-4 py-3 text-center shadow-[0_18px_40px_-16px_rgb(16_24_40/0.3)] ring-1 ring-line">
-                <p className="text-2xl leading-none font-extrabold text-brand">0%</p>
-                <p className="mt-1 text-[11px] font-semibold text-muted">commission</p>
               </div>
             </div>
           </div>

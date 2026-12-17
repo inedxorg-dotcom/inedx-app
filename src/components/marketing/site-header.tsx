@@ -38,7 +38,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
     <header
       className={cn(
         "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
-        open ? "border-line bg-white" : scrolled ? "border-line/70 bg-white/80 shadow-[0_6px_24px_-16px_rgb(16_24_40/0.25)] backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-transparent",
+        open || scrolled ? "border-line bg-white" : "border-transparent bg-white",
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-6">
