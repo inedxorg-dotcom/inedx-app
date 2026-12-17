@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       const q = {
         select: () => q,
         eq: () => q,
-        maybeSingle: async () => ({ data: table === "openings" ? db.opening : null }),
+        maybeSingle: async () => ({ data: table === "openings" ? db.opening : table === "opening_contacts" ? { email: "hr@acme.edu", phone: "+91 98765 43210" } : null }),
         update: (patch: Record<string, unknown>) => {
           db.updates.push(patch);
           return { eq: async () => ({ error: null }) };
@@ -99,8 +99,22 @@ describe("opening emails", () => {
     expect(paid.html).toContain("white-space:pre-line");
     expect(paid.html).not.toContain("<script>");
     expect(paid.html).toContain("https://inedx.org/expert/openings/op-1");
-    expect(paid.text).toContain("View and respond");
-    const unpaid = openingEmail({ id: "op-1", title: "T", body: "Body text" }, { full_name: null, paid: false });
+    expect(paid.text).toContain("not responsible for payments");
+    expect(paid.text).not.toContain("interested");
+    const unpaid = openingEmail({ id: "op-1", title: "T", body: "Body text" }, { full_name: null, paid: false }, { email: "hr@acme.edu", phone: "+91 98765 43210" });
     expect(unpaid.text).toContain("activate your InEdX expert membership");
+    expect(unpaid.html).not.toContain("hr@acme.edu");
+  });
+
+  it("puts the contact email and phone in the email", async () => {
+    let html = "";
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      html ||= (JSON.parse(init.body) as { html: string }[])[0].html;
+      return { ok: true, status: 200, text: async () => "" };
+    });
+    await sendOpeningEmails("op-1");
+    expect(html).toContain("hr@acme.edu");
+    expect(html).toContain("+91 98765 43210");
+    expect(html).toContain("connecting platform");
   });
 });

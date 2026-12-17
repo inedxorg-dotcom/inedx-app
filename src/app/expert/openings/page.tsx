@@ -10,14 +10,12 @@ export const metadata: Metadata = { title: "Openings" };
 export default async function ExpertOpenings() {
   const { profile } = await requireExpert(true);
   const supabase = await createClient();
-  const [{ data }, { data: reads }, { data: mine }] = await Promise.all([
+  const [{ data }, { data: reads }] = await Promise.all([
     supabase.from("openings").select("id, title, body, status, created_at").order("created_at", { ascending: false }).limit(50),
     supabase.from("opening_reads").select("opening_id").eq("profile_id", profile.id),
-    supabase.from("opening_interests").select("opening_id").eq("profile_id", profile.id),
   ]);
   const rows = (data ?? []) as OpeningRow[];
   const read = new Set((reads ?? []).map((r) => r.opening_id as string));
-  const interested = new Set((mine ?? []).map((r) => r.opening_id as string));
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 sm:gap-5">
@@ -45,7 +43,6 @@ export default async function ExpertOpenings() {
                     <span className="mt-1 block text-xs text-subtle">
                       {postedOn(o.created_at)}
                       {o.status === "closed" && " · Closed"}
-                      {interested.has(o.id) && <span className="font-semibold text-success"> · ✓ You&apos;re interested</span>}
                     </span>
                   </span>
                   <ChevronRight className="mt-3 size-5 shrink-0 text-subtle" />

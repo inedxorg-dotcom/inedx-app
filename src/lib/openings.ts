@@ -2,8 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { reportError, fingerprint } from "@/lib/alerts";
 import { SITE } from "@/lib/site";
-import { simpleEmail, signupAlertEmails } from "@/lib/notify";
-import { sendEmail } from "@/lib/email";
+import { simpleEmail } from "@/lib/notify";
+import { OPENING_DISCLAIMER, type OpeningContact } from "@/lib/opening-format";
 
 /*
  * Openings posted by the InEdX team → every PAID expert by email (unpaid experts are not emailed).
@@ -17,26 +17,28 @@ import { sendEmail } from "@/lib/email";
 const FROM = "InEdX <noreply@inedx.org>";
 const BATCH = 100;
 
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "https://inedx.org").replace(/\/$/, "");
-const adminUrl = (path: string) =>
-  process.env.ADMIN_HOST ? `https://${process.env.ADMIN_HOST}/${path}` : `${site()}/admin/${path}`;
 const first = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] || null;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export type Recipient = { id: string; email: string; full_name: string | null; paid: boolean };
 
 /** The email one expert gets about an opening. Exported for tests. */
-export function openingEmail(o: { id: string; title: string; body: string }, r: Pick<Recipient, "full_name" | "paid">) {
+export function openingEmail(
+  o: { id: string; title: string; body: string },
+  r: Pick<Recipient, "full_name" | "paid">,
+  contact: OpeningContact | null = null,
+) {
   const { html, text } = simpleEmail({
     preheader: `New opening on InEdX: ${o.title}`,
     badge: { text: "New opening", tone: "brand" },
     title: o.title,
     intro: `Hi ${first(r.full_name) ?? "there"}, the InEdX team has posted a new opening for experts. Here are the details.`,
+    rows: r.paid && contact ? [["Contact email", contact.email], ["Contact phone", contact.phone]] : [],
     quote: o.body,
-    cta: { href: `/expert/openings/${o.id}`, label: r.paid ? "View and respond" : "View opening" },
+    cta: { href: `/expert/openings/${o.id}`, label: "View opening" },
     footnote: r.paid
-      ? "Interested? Open it in the InEdX app and tap \"I'm interested\" so the team can reach you."
-      : "To respond in the app, activate your InEdX expert membership.",
+      ? OPENING_DISCLAIMER
+      : "To see the contact details, activate your InEdX expert membership.",
     reason: "You're receiving this because you're an expert on InEdX.",
   });
   return { subject: `New opening: ${o.title}`.slice(0, 140), html, text };
@@ -70,6 +72,7 @@ export async function sendOpeningEmails(openingId: string) {
   try {
     const { data: o } = await admin.from("openings").select("id, title, body, status").eq("id", openingId).maybeSingle();
     if (!o || o.status !== "open") return;
+    const { data: contact } = await admin.from("opening_contacts").select("email, phone").eq("opening_id", openingId).maybeSingle();
 
     const { data: experts } = await admin
       .from("expert_profiles")
@@ -88,7 +91,7 @@ export async function sendOpeningEmails(openingId: string) {
     let count = everyone.length - todo.length;
     for (let i = 0; i < todo.length; i += BATCH) {
       const chunk = todo.slice(i, i + BATCH);
-      const items = chunk.map((r) => ({ to: r.email, ...openingEmail(o, r) }));
+      const items = chunk.map((r) => ({ to: r.email, ...openingEmail(o, r, (contact as OpeningContact | null) ?? null) }));
       const key = `opening-${openingId}-${fingerprint(chunk.map((r) => r.id).join(","))}`;
       let out = await sendBatch(items, key);
       if (out.result === "retry") {
@@ -109,44 +112,5 @@ export async function sendOpeningEmails(openingId: string) {
   } catch (e) {
     await reportError({ where: "Opening emails", error: e, details: { Opening: openingId } });
     await admin.from("openings").update({ email_note: "Sending stopped because of an error. Press \"Send remaining\" to try again." }).eq("id", openingId);
-  }
-}
-
-/** An expert tapped "I'm interested" → the InEdX team. */
-export async function sendOpeningInterestAlert(openingId: string, profileId: string) {
-  try {
-    const admin = createAdminClient();
-    const [{ data: o }, { data: p }, { data: e }, { data: i }] = await Promise.all([
-      admin.from("openings").select("title").eq("id", openingId).maybeSingle(),
-      admin.from("profiles").select("email, full_name").eq("id", profileId).maybeSingle(),
-      admin.from("expert_profiles").select("phone, city, years_experience, headline, slug").eq("profile_id", profileId).maybeSingle(),
-      admin.from("opening_interests").select("note").eq("opening_id", openingId).eq("profile_id", profileId).maybeSingle(),
-    ]);
-    if (!o || !p) return;
-    const name = p.full_name?.trim() || p.email;
-    const { html, text } = simpleEmail({
-      preheader: `${name} is interested in "${o.title}".`,
-      badge: { text: "Interested", tone: "success" },
-      title: `${name} is interested`,
-      intro: `An expert responded to the opening "${o.title}".`,
-      rows: [
-        ["Name", name],
-        ["Email", p.email],
-        ["Phone", e?.phone],
-        ["City", e?.city],
-        ["Experience", e?.years_experience != null ? `${e.years_experience} years` : null],
-        ["Headline", e?.headline],
-      ],
-      quote: i?.note || null,
-      cta: { href: adminUrl(`openings/${openingId}`), label: "See everyone who responded" },
-      reason: "You're receiving this as an InEdX admin.",
-    });
-    await Promise.all(
-      signupAlertEmails().map((to) =>
-        sendEmail({ to, subject: `Interested: ${name}, ${o.title}`.slice(0, 140), html, text, idempotencyKey: `opening-int-${openingId}-${profileId}-${to}` }),
-      ),
-    );
-  } catch (e) {
-    console.error("sendOpeningInterestAlert", e);
   }
 }

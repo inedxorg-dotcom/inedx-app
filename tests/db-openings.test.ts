@@ -12,6 +12,7 @@ const ok = (c: unknown, m: string) => results.push([Boolean(c), m]);
 beforeAll(async () => {
   const db = await setup();
   await db.exec(fs.readFileSync(path.join(dir, "0008_openings.sql"), "utf8")); // safe to run twice
+  await db.exec(fs.readFileSync(path.join(dir, "0009_opening_contacts.sql"), "utf8"));
   const as = async (role: "anon" | "authenticated", sub: string | null, sql: string, params: unknown[] = [], aal = "aal1"): Promise<any[]> => {
     await db.exec(`set role ${role}; select set_config('test.sub', '${sub ?? ""}', false); select set_config('test.aal', '${aal}', false);`);
     try { return (await db.query(sql, params)).rows; } finally { await db.exec("reset role; select set_config('test.sub','',false); select set_config('test.aal','',false);"); }
@@ -31,7 +32,9 @@ beforeAll(async () => {
       ('${PAID}', 'paid', 'active', now()), ('${UNPAID}', 'unpaid', 'pending_payment', null), ('${OTHER}', 'other', 'active', now());
   `);
 
-  const post = "select public.admin_post_opening('Corporate Trainers, Bengaluru', 'Classroom training, Feb 2027. ₹12,000 per day.') id";
+  const post = "select public.admin_post_opening('Corporate Trainers, Bengaluru', 'Classroom training, Feb 2027. ₹12,000 per day.', 'HR@Acme.edu', '+91 98765 43210') id";
+  ok((await err("authenticated", ADMIN, "select public.admin_post_opening('Trainers wanted', 'Classroom training, Feb 2027.', 'not-an-email', '+91 98765 43210')", [], "aal2"))?.includes("email"), "a contact email is required");
+  ok((await err("authenticated", ADMIN, "select public.admin_post_opening('Trainers wanted', 'Classroom training, Feb 2027.', 'hr@acme.edu', '12')", [], "aal2"))?.includes("phone"), "a contact phone is required");
   ok((await err("authenticated", ADMIN, post, [], "aal1"))?.includes("Not allowed"), "admin without the authenticator code can't post");
   ok((await err("authenticated", PAID, post, [], "aal2"))?.includes("Not allowed"), "experts can't post");
   ok((await err("authenticated", PAID, "insert into public.openings (title, body) values ('Fake opening', 'Pay me first please')"))?.includes("permission"), "experts can't write openings directly");
@@ -40,6 +43,13 @@ beforeAll(async () => {
   ok((await db.query("select count(*)::int c from public.audit_log where action = 'opening_posted'")).rows[0] && ((await db.query<{ c: number }>("select count(*)::int c from public.audit_log where action = 'opening_posted'")).rows[0].c === 1), "posting is in the audit log");
 
   ok((await as("authenticated", PAID, "select id from public.openings")).length === 1, "paid experts see openings");
+  const c = await as("authenticated", PAID, "select email, phone from public.opening_contacts where opening_id = $1", [id]);
+  ok(c.length === 1 && c[0].email === "hr@acme.edu" && c[0].phone === "+91 98765 43210", "paid experts see the contact");
+  ok((await as("authenticated", UNPAID, "select * from public.opening_contacts")).length === 0, "unpaid experts don't see the contact");
+  ok((await as("authenticated", PLAIN, "select * from public.opening_contacts")).length === 0, "non-experts don't see the contact");
+  ok((await err("anon", null, "select * from public.opening_contacts"))?.includes("permission"), "visitors don't see the contact");
+  ok((await as("authenticated", ADMIN, "select * from public.opening_contacts", [], "aal2")).length === 1, "admin sees the contact");
+  ok((await err("authenticated", PAID, "update public.opening_contacts set phone = '000'"))?.includes("permission"), "experts can't change the contact");
   ok((await as("authenticated", UNPAID, "select id from public.openings")).length === 1, "unpaid experts see openings too");
   ok((await err("authenticated", PLAIN, "select id from public.openings")) === null && (await as("authenticated", PLAIN, "select id from public.openings")).length === 0, "non-experts see none");
   ok((await err("anon", null, "select id from public.openings"))?.includes("permission"), "visitors see none");

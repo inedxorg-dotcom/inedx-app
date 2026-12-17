@@ -116,8 +116,12 @@ export async function postOpening(form: FormData) {
   const body = str(form, "body").slice(0, 8000);
   if (title.length < 3) throw new Error("Add a title.");
   if (body.length < 10) throw new Error("Add the details.");
+  const email = str(form, "contact_email").slice(0, 200);
+  const phone = str(form, "contact_phone").slice(0, 40);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Add a valid contact email.");
+  if (phone.replace(/\D/g, "").length < 7) throw new Error("Add a valid contact phone number.");
   const supabase = await createClient();
-  const { data: id, error } = await supabase.rpc("admin_post_opening", { p_title: title, p_body: body });
+  const { data: id, error } = await supabase.rpc("admin_post_opening", { p_title: title, p_body: body, p_email: email, p_phone: phone });
   if (error) throw new Error(error.message);
   if (str(form, "email") === "on") after(() => sendOpeningEmails(id as string));
   revalidatePath("/admin/openings");

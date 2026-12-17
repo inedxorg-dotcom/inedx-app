@@ -18,7 +18,7 @@ type Row = {
   email_total: number;
   email_sent: number;
   email_note: string | null;
-  interests: { count: number }[];
+  contact: { email: string; phone: string } | null;
 };
 
 export default async function AdminOpenings() {
@@ -27,7 +27,7 @@ export default async function AdminOpenings() {
   const [{ data, error }, { count: experts }] = await Promise.all([
     supabase
       .from("openings")
-      .select("id, title, status, created_at, email_total, email_sent, email_note, interests:opening_interests(count)")
+      .select("id, title, status, created_at, email_total, email_sent, email_note, contact:opening_contacts(email, phone)")
       .order("created_at", { ascending: false })
       .limit(100),
     supabase.from("expert_profiles").select("profile_id", { count: "exact", head: true }).eq("membership_status", "active"),
@@ -39,7 +39,7 @@ export default async function AdminOpenings() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Openings</h1>
         <p className="text-sm text-muted">
-          Post a requirement for paid experts. It shows in their app with a red dot, and goes to their email.
+          Post a requirement for paid experts. It shows in their app with a red dot, and goes to their email. Experts contact the email and phone you give directly.
         </p>
       </div>
 
@@ -57,7 +57,7 @@ export default async function AdminOpenings() {
                 <th className="px-4 py-3 font-semibold">Posted</th>
                 <th className="px-4 py-3 font-semibold">Opening</th>
                 <th className="px-4 py-3 font-semibold">Emailed</th>
-                <th className="px-4 py-3 font-semibold">Interested</th>
+                <th className="px-4 py-3 font-semibold">Contact</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
               </tr>
             </thead>
@@ -76,7 +76,16 @@ export default async function AdminOpenings() {
                     {r.email_total ? `${r.email_sent} of ${r.email_total}` : "—"}
                     {r.email_note && <span className="block text-xs text-warn">Stopped</span>}
                   </td>
-                  <td className="px-4 py-3 font-semibold tabular-nums">{r.interests?.[0]?.count ?? 0}</td>
+                  <td className="px-4 py-3 text-muted">
+                    {r.contact ? (
+                      <>
+                        <span className="block">{r.contact.email}</span>
+                        <span className="block">{r.contact.phone}</span>
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     <Badge tone={r.status === "open" ? "success" : "neutral"}>{r.status === "open" ? "Open" : "Closed"}</Badge>
                   </td>

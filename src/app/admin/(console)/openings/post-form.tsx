@@ -4,6 +4,7 @@ import { useFormStatus } from "react-dom";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { OPENING_DISCLAIMER } from "@/lib/opening-format";
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -36,9 +37,16 @@ export function PostOpeningForm({ action, experts }: { action: (fd: FormData) =>
         minLength={10}
         maxLength={8000}
         className="min-h-80"
-        placeholder={"Paste the full requirement here: location, dates, fees, topics, what to share, contact…"}
-        hint="Line breaks are kept. Anything you put here (like a WhatsApp number) is shown to every expert."
+        placeholder={"Paste the full requirement here: location, dates, fees, topics, what to share…"}
+        hint="Line breaks are kept. Shown to every paid expert."
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input name="contact_email" type="email" label="Contact email" required maxLength={200} placeholder="hr@institution.edu" hint="Experts write here directly." />
+        <Input name="contact_phone" type="tel" label="Contact phone" required minLength={7} maxLength={40} placeholder="+91 98765 43210" hint="Experts call or WhatsApp this number." />
+      </div>
+      <p className="rounded-lg bg-canvas px-3.5 py-3 text-sm text-muted">
+        Paid experts see the email and phone with this note: <span className="text-ink-2">&ldquo;{OPENING_DISCLAIMER}&rdquo;</span>
+      </p>
       <label className="flex items-start gap-3 rounded-lg bg-canvas px-3.5 py-3 text-[15px] text-ink">
         <input type="checkbox" name="email" defaultChecked className="mt-1 size-4 accent-brand" />
         <span>

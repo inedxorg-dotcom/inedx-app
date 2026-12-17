@@ -7,24 +7,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { resendOpeningEmails, setOpeningStatus } from "@/app/admin/actions";
+import { OPENING_DISCLAIMER } from "@/lib/opening-format";
 
 export const metadata: Metadata = { title: "Opening" };
 export const maxDuration = 300;
-
-type Interest = {
-  profile_id: string;
-  note: string;
-  created_at: string;
-  expert: {
-    slug: string;
-    phone: string | null;
-    city: string | null;
-    years_experience: number | null;
-    headline: string | null;
-    is_public: boolean;
-    profile: { full_name: string | null; email: string } | null;
-  } | null;
-};
 
 const day = (s: string) =>
   new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -37,16 +23,11 @@ export default async function AdminOpening({ params, searchParams }: { params: P
   const { data: o } = await supabase.from("openings").select("*").eq("id", id).maybeSingle();
   if (!o) notFound();
 
-  const [{ data: list }, { count: reads }] = await Promise.all([
-    supabase
-      .from("opening_interests")
-      .select("profile_id, note, created_at, expert:expert_profiles(slug, phone, city, years_experience, headline, is_public, profile:profiles(full_name, email))")
-      .eq("opening_id", id)
-      .order("created_at", { ascending: false }),
+  const [{ data: contact }, { count: reads }] = await Promise.all([
+    supabase.from("opening_contacts").select("email, phone").eq("opening_id", id).maybeSingle(),
     // Read counts are private to each expert, so the team's view uses the server key.
     createAdminClient().from("opening_reads").select("profile_id", { count: "exact", head: true }).eq("opening_id", id),
   ]);
-  const interests = (list ?? []) as unknown as Interest[];
   const emailing = o.email_total > 0 && o.email_sent < o.email_total && !o.email_note;
 
   return (
@@ -66,10 +47,9 @@ export default async function AdminOpening({ params, searchParams }: { params: P
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Stat label="Emailed" value={o.email_total ? `${o.email_sent} of ${o.email_total}` : "Not emailed"} note={emailing ? "Sending…" : null} />
         <Stat label="Opened in the app" value={String(reads ?? 0)} />
-        <Stat label="Interested" value={String(interests.length)} />
       </div>
 
       {o.email_note && (
@@ -92,35 +72,17 @@ export default async function AdminOpening({ params, searchParams }: { params: P
         <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink-2">{o.body}</p>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Interested experts ({interests.length})</h2>
-        {interests.length === 0 ? (
-          <div className="rounded-card border border-line bg-white p-8 text-center text-muted shadow-card">Nobody yet. We email you each time an expert responds.</div>
+      <section className="rounded-card border border-line bg-white p-6 shadow-card">
+        <h2 className="mb-3 text-lg font-semibold">Contact shown to paid experts</h2>
+        {contact ? (
+          <p className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
+            <a href={`mailto:${contact.email}`} className="text-brand">{contact.email}</a>
+            <a href={`tel:${contact.phone}`} className="text-brand">{contact.phone}</a>
+          </p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {interests.map((i) => (
-              <li key={i.profile_id} className="rounded-card border border-line bg-white p-5 shadow-card">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold text-ink">
-                    {i.expert?.profile?.full_name ?? "Expert"}
-                    {i.expert?.years_experience != null && <span className="font-normal text-muted"> · {i.expert.years_experience} yrs</span>}
-                    {i.expert?.city && <span className="font-normal text-muted"> · {i.expert.city}</span>}
-                  </p>
-                  <span className="text-xs text-muted">{day(i.created_at)}</span>
-                </div>
-                {i.expert?.headline && <p className="text-sm text-muted">{i.expert.headline}</p>}
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  {i.expert?.profile?.email && <a href={`mailto:${i.expert.profile.email}`} className="text-brand">{i.expert.profile.email}</a>}
-                  {i.expert?.phone && <a href={`tel:${i.expert.phone}`} className="text-brand">{i.expert.phone}</a>}
-                  {i.expert?.slug && i.expert.is_public && (
-                    <a href={`/e/${i.expert.slug}`} target="_blank" className="text-brand">Profile ↗</a>
-                  )}
-                </p>
-                {i.note && <p className="mt-3 rounded-lg bg-canvas px-3.5 py-2.5 text-sm whitespace-pre-line text-ink-2">{i.note}</p>}
-              </li>
-            ))}
-          </ul>
+          <p className="text-sm text-muted">No separate contact (posted before contacts were added).</p>
         )}
+        <p className="mt-3 text-sm text-muted">With the note: &ldquo;{OPENING_DISCLAIMER}&rdquo;</p>
       </section>
 
       <div>
@@ -130,7 +92,7 @@ export default async function AdminOpening({ params, searchParams }: { params: P
             fields={{ openingId: o.id, status: "closed" }}
             label="Close opening"
             confirm="Close this opening?"
-            body="Experts can still see it, marked closed, but can't respond any more."
+            body="Experts can still see it, marked closed, without the contact details."
             danger
           />
         ) : (
