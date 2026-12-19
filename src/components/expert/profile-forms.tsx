@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MonthYearInput } from "@/components/ui/month-year-input";
 import { SaveBar } from "@/components/ui/save-bar";
 import { TagInput } from "@/components/ui/tag-input";
 import { Textarea } from "@/components/ui/textarea";
@@ -661,16 +662,28 @@ function ItemForm({ section, item }: { section: SectionKey; item?: Row }) {
               );
             }
             const disabled = section === "experience" && f.name === "end_date" && current;
+            if (f.kind === "month") {
+              return (
+                <div key={f.name} className={f.half ? "" : "sm:col-span-2"}>
+                  <MonthYearInput
+                    label={label}
+                    name={f.name}
+                    defaultValue={toMonth(value as string | null)}
+                    disabled={disabled}
+                  />
+                </div>
+              );
+            }
             return (
               <div key={f.name} className={f.half ? "" : "sm:col-span-2"}>
                 <Input
                   label={label}
                   name={f.name}
-                  type={f.kind === "month" ? "month" : f.kind === "url" ? "url" : "text"}
+                  type={f.kind === "url" ? "url" : "text"}
                   inputMode={f.kind === "year" ? "numeric" : f.kind === "url" ? "url" : undefined}
                   maxLength={f.kind === "year" ? 4 : f.max}
                   placeholder={f.kind === "year" ? "YYYY" : f.placeholder}
-                  defaultValue={f.kind === "month" ? toMonth(value as string | null) : v(value as string | number | null)}
+                  defaultValue={v(value as string | number | null)}
                   disabled={disabled}
                   className="w-full disabled:bg-canvas disabled:text-subtle"
                 />

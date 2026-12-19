@@ -60,12 +60,40 @@ const monthField = z
   .trim()
   .transform((v, ctx) => {
     if (!v) return null;
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) {
-      ctx.addIssue({ code: "custom", message: "Choose a valid month." });
+    const ym = parseMonth(v);
+    if (!ym) {
+      ctx.addIssue({ code: "custom", message: "Choose both a month and a year." });
       return z.NEVER;
     }
-    return `${v}-01`;
+    return `${ym}-01`;
   });
+
+const MONTH_NAMES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** Accepts "2025-03" (the form's own format) and typed forms like "Mar 2025", "03/2025", "12-Mar-25". Returns "YYYY-MM" or null. */
+function parseMonth(raw: string): string | null {
+  const s = raw.toLowerCase();
+  let m: number | undefined;
+  let y: number | undefined;
+  let hit = /^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/.exec(s);
+  if (hit) {
+    y = +hit[1];
+    m = +hit[2];
+  } else {
+    const name = MONTH_NAMES.findIndex((n) => s.includes(n));
+    const nums = s.match(/\d+/g) ?? [];
+    if (name >= 0) {
+      m = name + 1;
+      const yr = nums.find((n) => n.length === 4) ?? nums[nums.length - 1];
+      if (yr) y = yr.length === 2 ? 2000 + +yr : +yr;
+    } else if ((hit = /^(\d{1,2})[/.\- ](\d{4})$/.exec(s))) {
+      m = +hit[1];
+      y = +hit[2];
+    }
+  }
+  if (!m || !y || m < 1 || m > 12 || y < 1950 || y > 2100) return null;
+  return `${y}-${String(m).padStart(2, "0")}`;
+}
 
 function tags(form: FormData, key: string, max: number, len = 80): string[] {
   try {
